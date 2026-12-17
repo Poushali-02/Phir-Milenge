@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { currentUser, signOut, type Role, type User } from "./auth";
+import { config } from "./config";
+import { ClusterIntake } from "./views/ClusterIntake";
+import { FoundIntake } from "./views/FoundIntake";
+import { Ishaara } from "./views/Ishaara";
+import { Login } from "./views/Login";
+import { Privacy } from "./views/Privacy";
+import { PublicCounts } from "./views/PublicCounts";
+import { QrScanner } from "./views/QrScanner";
+import { Queue } from "./views/Queue";
+import { StatusPage } from "./views/StatusPage";
+import "./styles.css";
+
+type Screen = { path: string; label: string; roles: Role[]; render: (u: User, go: (p: string) => void) => JSX.Element };
+
+const SCREENS: Screen[] = [
+  { path: "/intake", label: "Family intake", roles: ["desk"], render: (u) => <ClusterIntake user={u} /> },
+  { path: "/queue", label: "Verify", roles: ["desk"], render: (u) => <Queue user={u} /> },
+  { path: "/scan", label: "Scan band", roles: ["field", "desk"], render: (_, go) => <QrScanner go={go} /> },
+  { path: "/found", label: "Found person", roles: ["field", "desk"], render: () => <FoundIntake /> },
+  { path: "/ishaara", label: "Ishaara", roles: ["field", "desk"], render: () => <Ishaara /> },
+  { path: "/privacy", label: "Privacy", roles: ["desk", "admin"], render: () => <Privacy /> },
+];
+
+function usePath(): [string, (p: string) => void] {
+  const [path, setPath] = useState(location.pathname);
+  useEffect(() => {
+    const on = () => setPath(location.pathname);
+    addEventListener("popstate", on);
+    return () => removeEventListener("popstate", on);
+  }, []);
+  return [path, (p) => { history.pushState(null, "", p); setPath(p); scrollTo(0, 0); }];
+}
+
+function App() {
+  const [path, go] = usePath();
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  useEffect(() => { currentUser().then(setUser); }, []);
+
+  // Public, no login.
+  const status = path.match(/^\/status\/([0-9a-f]+)$/);
+  if (status) return <StatusPage token={status[1]} />;
+  if (path === "/board") return <PublicCounts />;
+
+  if (user === undefined) return <p className="muted pad">Loading…</p>;
+  if (!user) return <main className="wrap"><Header /><Login onSignedIn={(u) => { setUser(u); go(home(u)); }} /></main>;
+
+  const mine = SCREENS.filter((s) => s.roles.includes(user.role));
+  const screen = mine.find((s) => s.path === path) ?? mine[0];
+  return (
+    <main className="wrap">
+      <Header user={user} onSignOut={() => { signOut(); setUser(null); go("/"); }} />
+      {user.role === "none" ? <p className="error">Your account has no role yet. Ask the control room to add you to a group.</p> : (
+        <>
+          <nav>{mine.map((s) => (
+            <button key={s.path} className={s === screen ? "on" : ""} onClick={() => go(s.path)}>{s.label}</button>
+          ))}</nav>
+          {screen.render(user, go)}
+        </>
+      )}
+    </main>
+  );
+}
+
+const home = (u: User) => SCREENS.find((s) => s.roles.includes(u.role))?.path ?? "/";
+
+function Header({ user, onSignOut }: { user?: User; onSignOut?: () => void }) {
+  return (
+    <header>
+      <strong>Phir Milenge</strong>{config.mock && <span className="mock">MOCK</span>}
+      {user && <span className="who">{user.email} · {user.role} · {user.deskId} <button className="link" onClick={onSignOut}>Sign out</button></span>}
+    </header>
+  );
+}
+
+if ("serviceWorker" in navigator && !config.mock) navigator.serviceWorker.register("/sw.js");
+createRoot(document.getElementById("root")!).render(<App />);

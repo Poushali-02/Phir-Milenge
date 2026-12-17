@@ -1,0 +1,379 @@
+{
+ "_source": "District names per state as of 2026 (WB 23, Jharkhand 24, Odisha 30, Bihar 38, UP 75). Aliases are old names, English spellings and well-known towns. Village lists from India Post can be added under 'villages'.",
+ "states": {
+  "West Bengal": [
+   "Alipurduar",
+   "Bankura",
+   "Birbhum",
+   "Cooch Behar",
+   "Dakshin Dinajpur",
+   "Darjeeling",
+   "Hooghly",
+   "Howrah",
+   "Jalpaiguri",
+   "Jhargram",
+   "Kalimpong",
+   "Kolkata",
+   "Malda",
+   "Murshidabad",
+   "Nadia",
+   "North 24 Parganas",
+   "Paschim Bardhaman",
+   "Paschim Medinipur",
+   "Purba Bardhaman",
+   "Purba Medinipur",
+   "Purulia",
+   "South 24 Parganas",
+   "Uttar Dinajpur"
+  ],
+  "Jharkhand": [
+   "Bokaro",
+   "Chatra",
+   "Deoghar",
+   "Dhanbad",
+   "Dumka",
+   "East Singhbhum",
+   "Garhwa",
+   "Giridih",
+   "Godda",
+   "Gumla",
+   "Hazaribagh",
+   "Jamtara",
+   "Khunti",
+   "Koderma",
+   "Latehar",
+   "Lohardaga",
+   "Pakur",
+   "Palamu",
+   "Ramgarh",
+   "Ranchi",
+   "Sahebganj",
+   "Seraikela Kharsawan",
+   "Simdega",
+   "West Singhbhum"
+  ],
+  "Odisha": [
+   "Angul",
+   "Balangir",
+   "Balasore",
+   "Bargarh",
+   "Bhadrak",
+   "Boudh",
+   "Cuttack",
+   "Deogarh",
+   "Dhenkanal",
+   "Gajapati",
+   "Ganjam",
+   "Jagatsinghpur",
+   "Jajpur",
+   "Jharsuguda",
+   "Kalahandi",
+   "Kandhamal",
+   "Kendrapara",
+   "Kendujhar",
+   "Khordha",
+   "Koraput",
+   "Malkangiri",
+   "Mayurbhanj",
+   "Nabarangpur",
+   "Nayagarh",
+   "Nuapada",
+   "Puri",
+   "Rayagada",
+   "Sambalpur",
+   "Subarnapur",
+   "Sundargarh"
+  ],
+  "Bihar": [
+   "Araria",
+   "Arwal",
+   "Aurangabad",
+   "Banka",
+   "Begusarai",
+   "Bhagalpur",
+   "Bhojpur",
+   "Buxar",
+   "Darbhanga",
+   "East Champaran",
+   "Gaya",
+   "Gopalganj",
+   "Jamui",
+   "Jehanabad",
+   "Kaimur",
+   "Katihar",
+   "Khagaria",
+   "Kishanganj",
+   "Lakhisarai",
+   "Madhepura",
+   "Madhubani",
+   "Munger",
+   "Muzaffarpur",
+   "Nalanda",
+   "Nawada",
+   "Patna",
+   "Purnia",
+   "Rohtas",
+   "Saharsa",
+   "Samastipur",
+   "Saran",
+   "Sheikhpura",
+   "Sheohar",
+   "Sitamarhi",
+   "Siwan",
+   "Supaul",
+   "Vaishali",
+   "West Champaran"
+  ],
+  "Uttar Pradesh": [
+   "Agra",
+   "Aligarh",
+   "Ambedkar Nagar",
+   "Amethi",
+   "Amroha",
+   "Auraiya",
+   "Ayodhya",
+   "Azamgarh",
+   "Baghpat",
+   "Bahraich",
+   "Ballia",
+   "Balrampur",
+   "Banda",
+   "Barabanki",
+   "Bareilly",
+   "Basti",
+   "Bhadohi",
+   "Bijnor",
+   "Budaun",
+   "Bulandshahr",
+   "Chandauli",
+   "Chitrakoot",
+   "Deoria",
+   "Etah",
+   "Etawah",
+   "Farrukhabad",
+   "Fatehpur",
+   "Firozabad",
+   "Gautam Buddha Nagar",
+   "Ghaziabad",
+   "Ghazipur",
+   "Gonda",
+   "Gorakhpur",
+   "Hamirpur",
+   "Hapur",
+   "Hardoi",
+   "Hathras",
+   "Jalaun",
+   "Jaunpur",
+   "Jhansi",
+   "Kannauj",
+   "Kanpur Dehat",
+   "Kanpur Nagar",
+   "Kasganj",
+   "Kaushambi",
+   "Kushinagar",
+   "Lakhimpur Kheri",
+   "Lalitpur",
+   "Lucknow",
+   "Maharajganj",
+   "Mahoba",
+   "Mainpuri",
+   "Mathura",
+   "Mau",
+   "Meerut",
+   "Mirzapur",
+   "Moradabad",
+   "Muzaffarnagar",
+   "Pilibhit",
+   "Pratapgarh",
+   "Prayagraj",
+   "Raebareli",
+   "Rampur",
+   "Saharanpur",
+   "Sambhal",
+   "Sant Kabir Nagar",
+   "Shahjahanpur",
+   "Shamli",
+   "Shravasti",
+   "Siddharthnagar",
+   "Sitapur",
+   "Sonbhadra",
+   "Sultanpur",
+   "Unnao",
+   "Varanasi"
+  ]
+ },
+ "aliases": {
+  "Paschim Medinipur": [
+   "West Midnapore",
+   "Paschim Midnapore",
+   "Medinipur",
+   "Midnapore",
+   "Mednipur"
+  ],
+  "Purba Medinipur": [
+   "East Midnapore",
+   "Purba Midnapore",
+   "Tamluk",
+   "Contai",
+   "Kanthi",
+   "Digha",
+   "Haldia"
+  ],
+  "Paschim Bardhaman": [
+   "Asansol",
+   "Durgapur",
+   "West Burdwan"
+  ],
+  "Purba Bardhaman": [
+   "Burdwan",
+   "Bardhaman",
+   "East Burdwan"
+  ],
+  "Kolkata": [
+   "Calcutta"
+  ],
+  "Hooghly": [
+   "Hugli",
+   "Chinsurah",
+   "Serampore"
+  ],
+  "South 24 Parganas": [
+   "Dakshin 24 Parganas",
+   "Sagar",
+   "Sagar Island",
+   "Gangasagar",
+   "Kakdwip",
+   "Diamond Harbour",
+   "Namkhana"
+  ],
+  "North 24 Parganas": [
+   "Uttar 24 Parganas",
+   "Barasat",
+   "Basirhat"
+  ],
+  "Cooch Behar": [
+   "Koch Bihar"
+  ],
+  "Malda": [
+   "Maldah",
+   "English Bazar"
+  ],
+  "Dakshin Dinajpur": [
+   "South Dinajpur",
+   "Balurghat"
+  ],
+  "Uttar Dinajpur": [
+   "North Dinajpur",
+   "Raiganj"
+  ],
+  "Darjeeling": [
+   "Siliguri"
+  ],
+  "Murshidabad": [
+   "Berhampore",
+   "Baharampur"
+  ],
+  "Nadia": [
+   "Krishnanagar",
+   "Nabadwip"
+  ],
+  "Birbhum": [
+   "Bolpur",
+   "Suri"
+  ],
+  "Prayagraj": [
+   "Allahabad",
+   "Prayag"
+  ],
+  "Ayodhya": [
+   "Faizabad"
+  ],
+  "Varanasi": [
+   "Banaras",
+   "Benaras",
+   "Kashi"
+  ],
+  "Gautam Buddha Nagar": [
+   "Noida"
+  ],
+  "Bhadohi": [
+   "Sant Ravidas Nagar"
+  ],
+  "Raebareli": [
+   "Rae Bareli"
+  ],
+  "Lakhimpur Kheri": [
+   "Kheri",
+   "Lakhimpur"
+  ],
+  "Kushinagar": [
+   "Padrauna"
+  ],
+  "Balasore": [
+   "Baleswar",
+   "Baleshwar"
+  ],
+  "Kendujhar": [
+   "Keonjhar"
+  ],
+  "Subarnapur": [
+   "Sonepur"
+  ],
+  "Khordha": [
+   "Khurda",
+   "Bhubaneswar"
+  ],
+  "Balangir": [
+   "Bolangir"
+  ],
+  "Ganjam": [
+   "Berhampur"
+  ],
+  "East Champaran": [
+   "Purbi Champaran",
+   "Motihari"
+  ],
+  "West Champaran": [
+   "Paschim Champaran",
+   "Bettiah"
+  ],
+  "Saran": [
+   "Chhapra",
+   "Chapra"
+  ],
+  "Bhojpur": [
+   "Arrah",
+   "Ara"
+  ],
+  "Rohtas": [
+   "Sasaram"
+  ],
+  "Purnia": [
+   "Purnea"
+  ],
+  "East Singhbhum": [
+   "Purbi Singhbhum",
+   "Jamshedpur",
+   "Tatanagar"
+  ],
+  "West Singhbhum": [
+   "Paschimi Singhbhum",
+   "Chaibasa"
+  ],
+  "Palamu": [
+   "Palamau",
+   "Daltonganj",
+   "Medininagar"
+  ],
+  "Sahebganj": [
+   "Sahibganj"
+  ],
+  "Hazaribagh": [
+   "Hazaribag"
+  ],
+  "Seraikela Kharsawan": [
+   "Saraikela"
+  ]
+ },
+ "villages": {}
+}

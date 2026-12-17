@@ -1,0 +1,5 @@
+-r backend/requirements.txt
+boto3
+pytest
+moto[dynamodb]
+cfn-lint

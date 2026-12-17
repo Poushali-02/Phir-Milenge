@@ -1,0 +1,107 @@
+"""Telegram bot webhook: POST /telegram/webhook (no JWT; Telegram's secret header instead).
+
+Family (anchor contact):
+  /start <bind-token>   from the one-time QR deep link: binds this chat to the cluster
+  /status               current status of each member (no photos, no other families)
+Desk group chat (listed in DESK_CHAT_IDS):
+  "Confirm handover" button -> bot asks for the code -> desk types the 4 digits
+"""
+from __future__ import annotations
+
+import hmac
+import json
+import os
+import re
+
+from shared import db, handover, http, notify
+from shared.audit import AuditLog
+
+repo = db.Repo()
+audit = AuditLog(repo.table)
+
+SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+LABELS = {db.SAFE: "with family", db.MISSING: "searching", db.FOUND_UNVERIFIED: "possible match, checking",
+          db.HANDOVER_PENDING: "found, go to desk", db.REUNITED: "reunited"}
+
+
+def _desk_for_chat(chat_id: int | str) -> str | None:
+    try:
+        chats = json.loads(os.environ.get("DESK_CHAT_IDS", "{}"))
+    except json.JSONDecodeError:
+        return None
+    return next((desk for desk, c in chats.items() if str(c) == str(chat_id)), None)
+
+
+def _status_text(cid: str) -> str:
+    c = repo.get_cluster(cid)
+    lines = [f"Family ticket {cid}: {c['status'].replace('_', ' ').lower()}"]
+    lines += [f"- {n.get('name', '?')}: {LABELS.get(n['status'], n['status'])}" for n in c["nodes"]]
+    return "\n".join(lines)
+
+
+def _on_message(msg: dict) -> None:
+    chat_id = msg["chat"]["id"]
+    text = (msg.get("text") or "").strip()
+
+    m = re.match(r"^/start\s+([0-9a-f]{24})$", text)
+    if m:
+        bind = repo.table.get_item(Key={"PK": f"BIND#{m.group(1)}", "SK": "META"}).get("Item")
+        if not bind:
+            notify.send_text(chat_id, "This link has expired. Ask the desk for a new one.")
+            return
+        repo.bind_anchor_chat(bind["cluster_id"], str(chat_id))
+        repo.table.put_item(Item={"PK": f"ANCHORCHAT#{chat_id}", "SK": "META",
+                                  "cluster_id": bind["cluster_id"], "expires_at": db.expiry()})
+        repo.table.delete_item(Key={"PK": f"BIND#{m.group(1)}", "SK": "META"})  # one-time
+        audit.append(f"tg:{chat_id}", "BindAnchor", bind["cluster_id"])
+        notify.send_text(chat_id, "You will get updates here.\n\n" + _status_text(bind["cluster_id"]))
+        return
+
+    if text == "/status":
+        link = repo.table.get_item(Key={"PK": f"ANCHORCHAT#{chat_id}", "SK": "META"}).get("Item")
+        notify.send_text(chat_id, _status_text(link["cluster_id"]) if link else
+                         "This chat is not linked to a family. Scan the QR from the desk.")
+        return
+
+    desk = _desk_for_chat(chat_id)
+    if desk and re.fullmatch(r"\d{4}", text):
+        wait = repo.table.get_item(Key={"PK": f"AWAITCODE#{chat_id}", "SK": "META"}).get("Item")
+        if not wait:
+            notify.send_text(chat_id, "Tap 'Confirm handover' on the right pair first.")
+            return
+        pair = repo.get_pair(wait["pair_id"])
+        if pair["desk_id"] != desk:
+            notify.send_text(chat_id, "That handover belongs to another desk.")
+            return
+        r = handover.confirm_with_code(repo, pair["pair_id"], text, f"tg-desk:{desk}")
+        if r["ok"]:
+            repo.table.delete_item(Key={"PK": f"AWAITCODE#{chat_id}", "SK": "META"})
+        notify.send_text(chat_id, "Handover confirmed." if r["ok"] else r["reason"])
+
+
+def _on_callback(cb: dict) -> None:
+    chat_id = cb["message"]["chat"]["id"]
+    data = cb.get("data", "")
+    notify.telegram("answerCallbackQuery", {"callback_query_id": cb["id"]})
+    desk = _desk_for_chat(chat_id)
+    if not desk or not data.startswith("confirm:"):
+        return
+    pair_id = data.split(":", 1)[1]
+    repo.table.put_item(Item={"PK": f"AWAITCODE#{chat_id}", "SK": "META", "pair_id": pair_id,
+                              "expires_at": db.now() + 3600})
+    notify.send_text(chat_id, f"Type the 4-digit code the family says for {pair_id}.")
+
+
+def handler(event, context):
+    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    if not SECRET or not hmac.compare_digest(headers.get("x-telegram-bot-api-secret-token", ""), SECRET):
+        return http.reply(401, {"error": "bad secret"})
+    try:
+        update = http.body(event)
+        if "callback_query" in update:
+            _on_callback(update["callback_query"])
+        elif "message" in update:
+            _on_message(update["message"])
+    except Exception:
+        http.logger.exception("telegram update failed")
+    return http.reply(200, {"ok": True})  # always 200 so Telegram does not retry forever

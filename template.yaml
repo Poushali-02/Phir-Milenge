@@ -1,0 +1,728 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Phir Milenge + Ishaara: family reunification for Gangasagar Mela.
+  New-account safe: arm64, no reserved concurrency, Bedrock off, DemoMode on,
+  7-day S3 lifecycle + DynamoDB TTL, capped Step Functions retries.
+
+Parameters:
+  DemoMode:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: true = 30 s handover timeouts for live demos; false = 30 min.
+  EnableBedrock:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Optional secondary place-name extractor. Nothing depends on it.
+  RetentionDays:
+    Type: Number
+    Default: 7
+    MinValue: 1
+    MaxValue: 7
+  FrontendUrl:
+    Type: String
+    Default: "*"
+    Description: Amplify URL (https://main.xxxx.amplifyapp.com) for CORS. "*" until you have it.
+  TelegramBotToken:
+    Type: String
+    NoEcho: true
+    Default: ""
+  TelegramBotUsername:
+    Type: String
+    Default: ""
+  TelegramWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Random string; Telegram sends it back in X-Telegram-Bot-Api-Secret-Token.
+  PickupCodePepper:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: Random secret (32+ chars) used to HMAC pickup codes.
+  DeskChatIds:
+    Type: String
+    Default: "{}"
+    Description: 'JSON map of desk id to Telegram group chat id, e.g. {"desk-A":"-1001234"}'
+  ControlRoomChatId:
+    Type: String
+    Default: ""
+  TranscribeVocabulary:
+    Type: String
+    Default: ""
+    Description: Name of a hi-IN custom vocabulary you create with the CLI (optional).
+  VoiceNoteLanguage:
+    Type: String
+    AllowedValues: [hi-IN, en-IN, bn-IN]
+    Default: hi-IN
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: Gets alarm and budget emails (confirm the SNS subscription mail).
+
+Conditions:
+  IsDemo: !Equals [!Ref DemoMode, "true"]
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    CodeUri: backend/
+    MemorySize: 256
+    Timeout: 15
+    Tracing: Active
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+        MEDIA_BUCKET: !Ref MediaBucket
+        MISSING_COLLECTION: !Ref MissingCollection
+        FOUND_COLLECTION: !Ref FoundCollection
+        RETENTION_DAYS: !Ref RetentionDays
+        DEMO_MODE: !Ref DemoMode
+        ENABLE_BEDROCK: !Ref EnableBedrock
+        FRONTEND_URL: !Ref FrontendUrl
+        TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+        TELEGRAM_BOT_USERNAME: !Ref TelegramBotUsername
+        TELEGRAM_WEBHOOK_SECRET: !Ref TelegramWebhookSecret
+        PICKUP_CODE_PEPPER: !Ref PickupCodePepper
+        DESK_CHAT_IDS: !Ref DeskChatIds
+        CONTROL_ROOM_CHAT_ID: !Ref ControlRoomChatId
+        WS_CALLBACK_URL: !Sub "https://${WsApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+        POWERTOOLS_SERVICE_NAME: phir-milenge
+        CEDAR_POLICY_DIR: /var/task/policies
+
+Resources:
+  # ------------------------------------------------------------------ storage
+
+  MediaKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Phir Milenge media (photos, consent clips, voice notes)
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdmin
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: "kms:*"
+            Resource: "*"
+
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - BucketKeyEnabled: true
+            ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt MediaKey.Arn
+      LifecycleConfiguration:
+        Rules:
+          - Id: purge-all-media-after-retention
+            Status: Enabled
+            ExpirationInDays: !Ref RetentionDays
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT, GET]
+            AllowedOrigins: [!Ref FrontendUrl]
+            AllowedHeaders: ["*"]
+            MaxAge: 300
+
+  MediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt MediaBucket.Arn, !Sub "${MediaBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+        - { AttributeName: qr_token, AttributeType: S }
+        - { AttributeName: gsi1pk, AttributeType: S }
+        - { AttributeName: gsi1sk, AttributeType: S }
+      GlobalSecondaryIndexes:
+        - IndexName: QrTokenIndex
+          KeySchema: [{ AttributeName: qr_token, KeyType: HASH }]
+          Projection: { ProjectionType: ALL }
+        - IndexName: StatusIndex
+          KeySchema:
+            - { AttributeName: gsi1pk, KeyType: HASH }
+            - { AttributeName: gsi1sk, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification: { AttributeName: expires_at, Enabled: true }
+      StreamSpecification: { StreamViewType: OLD_IMAGE }
+      SSESpecification: { SSEEnabled: true }
+      # Point-in-time recovery stays OFF on purpose: it would keep deleted personal data for 35 days.
+
+  MissingCollection:
+    Type: AWS::Rekognition::Collection
+    Properties:
+      CollectionId: !Sub "${AWS::StackName}-missing"
+
+  FoundCollection:
+    Type: AWS::Rekognition::Collection
+    Properties:
+      CollectionId: !Sub "${AWS::StackName}-found"
+
+  FoundDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 345600 # 4 days (< 7-day retention)
+      SqsManagedSseEnabled: true
+
+  FoundQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 180
+      MessageRetentionPeriod: 86400
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FoundDLQ.Arn
+        maxReceiveCount: 3
+
+  # ------------------------------------------------------------------ auth
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-volunteers"
+      AdminCreateUserConfig: { AllowAdminCreateUserOnly: true }
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: false
+          RequireSymbols: false
+      Schema:
+        - { Name: desk_id, AttributeDataType: String, Mutable: true }
+        - { Name: camp_id, AttributeDataType: String, Mutable: true }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      IdTokenValidity: 12
+      AccessTokenValidity: 12
+      RefreshTokenValidity: 7
+      TokenValidityUnits: { IdToken: hours, AccessToken: hours, RefreshToken: days }
+      ReadAttributes: [email, custom:desk_id, custom:camp_id]
+      WriteAttributes: [email] # volunteers cannot move themselves to another desk
+
+  DeskGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { GroupName: desk, UserPoolId: !Ref UserPool }
+  FieldGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { GroupName: field, UserPoolId: !Ref UserPool }
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { GroupName: admin, UserPoolId: !Ref UserPool }
+
+  IdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      AllowUnauthenticatedIdentities: false
+      CognitoIdentityProviders:
+        - ClientId: !Ref UserPoolClient
+          ProviderName: !GetAtt UserPool.ProviderName
+
+  TranscribeStreamingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: cognito-identity.amazonaws.com }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals: { "cognito-identity.amazonaws.com:aud": !Ref IdentityPool }
+              ForAnyValue:StringLike: { "cognito-identity.amazonaws.com:amr": authenticated }
+      Policies:
+        - PolicyName: transcribe-streaming-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - transcribe:StartStreamTranscriptionWebSocket
+                  - transcribe:StartStreamTranscription
+                Resource: "*"
+
+  IdentityPoolRoles:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref IdentityPool
+      Roles: { authenticated: !GetAtt TranscribeStreamingRole.Arn }
+
+  # ------------------------------------------------------------------ APIs
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+      CorsConfiguration:
+        AllowOrigins: [!Ref FrontendUrl]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, OPTIONS]
+        MaxAge: 300
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
+
+  WsApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-family-ws"
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: $request.body.action
+
+  WsIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WsApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WsFunction.Arn}/invocations"
+
+  WsConnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WsApi
+      RouteKey: $connect
+      Target: !Sub "integrations/${WsIntegration}"
+  WsDisconnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WsApi
+      RouteKey: $disconnect
+      Target: !Sub "integrations/${WsIntegration}"
+  WsDefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WsApi
+      RouteKey: $default
+      Target: !Sub "integrations/${WsIntegration}"
+
+  WsStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [WsConnectRoute, WsDisconnectRoute, WsDefaultRoute]
+    Properties:
+      ApiId: !Ref WsApi
+      StageName: prod
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+
+  WsInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref WsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/*"
+
+  # ------------------------------------------------------------------ functions
+  # No ReservedConcurrentExecutions anywhere: new accounts have a concurrency limit of 10
+  # and reserving any of it can fail the deploy. SQS MaximumConcurrency caps the worker instead.
+
+  ClusterIntakeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.cluster_intake.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref MediaBucket }
+        - KMSDecryptPolicy: { KeyId: !Ref MediaKey }
+        - Statement:
+            - Effect: Allow
+              Action: [kms:GenerateDataKey]
+              Resource: !GetAtt MediaKey.Arn
+            - Effect: Allow
+              Action: [rekognition:IndexFaces]
+              Resource: !GetAtt MissingCollection.Arn
+      Events:
+        Create: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /clusters } }
+        Read: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/clusters/{cluster_id}" } }
+        AddNode: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/clusters/{cluster_id}/nodes" } }
+        Consent: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/clusters/{cluster_id}/nodes/{person_id}/consent" } }
+        Photo: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/clusters/{cluster_id}/nodes/{person_id}/photo" } }
+
+  QrScanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.qr_scan.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/prod/POST/@connections/*"
+      Events:
+        Scan: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /qr/scan } }
+
+  IntakeFoundApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.intake_found.handler
+      Environment:
+        Variables:
+          FOUND_QUEUE_URL: !Ref FoundQueue
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref MediaBucket }
+        - KMSDecryptPolicy: { KeyId: !Ref MediaKey }
+        - SQSSendMessagePolicy: { QueueName: !GetAtt FoundQueue.QueueName }
+        - Statement:
+            - Effect: Allow
+              Action: [kms:GenerateDataKey]
+              Resource: !GetAtt MediaKey.Arn
+      Events:
+        UploadUrl: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /found/upload-url } }
+        Submit: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /found } }
+
+  IntakeFoundWorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.intake_found.process
+      Timeout: 30
+      Environment:
+        Variables:
+          TRANSCRIBE_VOCABULARY: !Ref TranscribeVocabulary
+          VOICE_NOTE_LANGUAGE: !Ref VoiceNoteLanguage
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref MediaBucket }
+        - KMSDecryptPolicy: { KeyId: !Ref MediaKey }
+        - Statement:
+            - Effect: Allow
+              Action: [kms:GenerateDataKey]
+              Resource: !GetAtt MediaKey.Arn
+            - Effect: Allow
+              Action: [rekognition:IndexFaces]
+              Resource: !GetAtt FoundCollection.Arn
+            - Effect: Allow
+              Action: [rekognition:SearchFacesByImage]
+              Resource: !GetAtt MissingCollection.Arn
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob]
+              Resource: "*"
+      Events:
+        Queue:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt FoundQueue.Arn
+            BatchSize: 5
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            ScalingConfig: { MaximumConcurrency: 2 }
+
+  TranscriptDoneFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.intake_found.transcript_done
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3ReadPolicy: { BucketName: !Ref MediaBucket }
+        - KMSDecryptPolicy: { KeyId: !Ref MediaKey }
+      Events:
+        JobDone:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.transcribe]
+              detail-type: [Transcribe Job State Change]
+              detail:
+                TranscriptionJobStatus: [COMPLETED]
+                TranscriptionJobName: [{ prefix: phir-FND- }]
+
+  VerifyPairFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.verify_pair.handler
+      Environment:
+        Variables:
+          HANDOVER_STATE_MACHINE_ARN: !Ref HandoverStateMachine
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3ReadPolicy: { BucketName: !Ref MediaBucket }
+        - KMSDecryptPolicy: { KeyId: !Ref MediaKey }
+        - StepFunctionsExecutionPolicy: { StateMachineName: !GetAtt HandoverStateMachine.Name }
+        - Statement:
+            - Effect: Allow
+              Action: [states:SendTaskSuccess, states:SendTaskFailure]
+              Resource: "*" # task-token actions do not support resource-level permissions
+      Events:
+        Queue: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /queue } }
+        Decision: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/pairs/{pair_id}/decision" } }
+        Context: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/pairs/{pair_id}/context" } }
+        Confirm: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/pairs/{pair_id}/confirm" } }
+        AckLead: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/leads/{lead_id}/ack" } }
+
+  TelegramWebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.telegram_webhook.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [states:SendTaskSuccess, states:SendTaskFailure]
+              Resource: "*"
+      Events:
+        Webhook:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Method: POST
+            Path: /telegram/webhook
+            Auth: { Authorizer: NONE }
+
+  HandoverFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.sfn_handover.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/prod/POST/@connections/*"
+
+  IshaaraFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.ishaara_parser.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/prod/POST/@connections/*"
+      Events:
+        Segment: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /ishaara/segments } }
+        Notices: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /notices } }
+
+  WsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.ws_handlers.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+
+  PublicApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.public_api.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetLifecycleConfiguration]
+              Resource: !GetAtt MediaBucket.Arn
+            - Effect: Allow
+              Action: [dynamodb:DescribeTimeToLive]
+              Resource: !GetAtt Table.Arn
+      Events:
+        Counts:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /public/counts, Auth: { Authorizer: NONE } }
+        Status:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/public/status/{token}", Auth: { Authorizer: NONE } }
+        Audit: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /privacy/audit } }
+        DenyTest: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /privacy/deny-test } }
+
+  PurgeStreamFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.purge_vectors.stream_handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [rekognition:DeleteFaces]
+              Resource: [!GetAtt MissingCollection.Arn, !GetAtt FoundCollection.Arn]
+      Events:
+        Removed:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt Table.StreamArn
+            StartingPosition: LATEST
+            BatchSize: 100
+            MaximumRetryAttempts: 3
+            FilterCriteria:
+              Filters:
+                - Pattern: '{"eventName": ["REMOVE"]}'
+
+  PurgeSweepFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.purge_vectors.sweep_handler
+      Timeout: 120
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [rekognition:ListFaces, rekognition:DeleteFaces]
+              Resource: [!GetAtt MissingCollection.Arn, !GetAtt FoundCollection.Arn]
+      Events:
+        Daily: { Type: Schedule, Properties: { Schedule: rate(1 day) } }
+
+  # ------------------------------------------------------------------ handover workflow
+
+  HandoverStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      DefinitionUri: backend/statemachines/handover.asl.json
+      DefinitionSubstitutions:
+        HandoverFunctionArn: !GetAtt HandoverFunction.Arn
+        HandoverTimeoutSeconds: !If [IsDemo, "30", "1800"]
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref HandoverFunction }
+
+  # ------------------------------------------------------------------ guardrails
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlertEmail
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+
+  HandoverLoopGuardAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: More than 60 handovers started in 5 minutes - probable loop.
+      Namespace: AWS/States
+      MetricName: ExecutionsStarted
+      Dimensions: [{ Name: StateMachineArn, Value: !Ref HandoverStateMachine }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 60
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlertEmail, [!Ref AlertTopic], !Ref "AWS::NoValue"]
+
+  HandoverFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A handover execution failed (escalation could not be sent).
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions: [{ Name: StateMachineArn, Value: !Ref HandoverStateMachine }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlertEmail, [!Ref AlertTopic], !Ref "AWS::NoValue"]
+
+  LambdaThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Lambda throttling (new-account concurrency limit reached).
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlertEmail, [!Ref AlertTopic], !Ref "AWS::NoValue"]
+
+  FoundDLQAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Found-intake messages failed 3 times.
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions: [{ Name: QueueName, Value: !GetAtt FoundDLQ.QueueName }]
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlertEmail, [!Ref AlertTopic], !Ref "AWS::NoValue"]
+
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasAlertEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 10, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+
+Outputs:
+  Region:
+    Value: !Ref AWS::Region
+  HttpApiUrl:
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  WebSocketUrl:
+    Value: !Sub "wss://${WsApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  TelegramWebhookUrl:
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/telegram/webhook"
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  IdentityPoolId:
+    Value: !Ref IdentityPool
+  MediaBucketName:
+    Value: !Ref MediaBucket
+  TableName:
+    Value: !Ref Table
+  HandoverStateMachineArn:
+    Value: !Ref HandoverStateMachine

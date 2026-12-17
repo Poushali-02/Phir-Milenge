@@ -1,0 +1,6 @@
+# Lambda runtime dependencies (boto3 ships with the Python 3.12 runtime).
+# rapidfuzz pinned to 3.13.0: last release with manylinux2014 aarch64 wheels,
+# so `sam build` works for arm64 without Docker.
+rapidfuzz==3.13.0
+cedarpy==4.12.2
+aws-lambda-powertools==3.42.1

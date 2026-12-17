@@ -1,0 +1,56 @@
+{
+  "Comment": "Phir Milenge handover: code to family, wait for desk confirmation, remind, escalate. Timeouts come from the DemoMode parameter (30 s demo / 1800 s production). Every Lambda retry is capped.",
+  "StartAt": "NotifyFamily",
+  "States": {
+    "NotifyFamily": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${HandoverFunctionArn}",
+        "Payload": {"action": "notify", "pair_id.$": "$.pair_id", "task_token.$": "$$.Task.Token"}
+      },
+      "TimeoutSeconds": ${HandoverTimeoutSeconds},
+      "ResultPath": "$.confirmation",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"], "MaxAttempts": 2, "IntervalSeconds": 2, "BackoffRate": 2}],
+      "Catch": [
+        {"ErrorEquals": ["States.Timeout"], "ResultPath": "$.timeout", "Next": "RemindBoth"},
+        {"ErrorEquals": ["CodeLocked"], "ResultPath": "$.error", "Next": "Escalate"},
+        {"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "Escalate"}
+      ],
+      "Next": "Reunite"
+    },
+    "RemindBoth": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${HandoverFunctionArn}",
+        "Payload": {"action": "remind", "pair_id.$": "$.pair_id", "task_token.$": "$$.Task.Token"}
+      },
+      "TimeoutSeconds": ${HandoverTimeoutSeconds},
+      "ResultPath": "$.confirmation",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"], "MaxAttempts": 2, "IntervalSeconds": 2, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "Escalate"}],
+      "Next": "Reunite"
+    },
+    "Escalate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "${HandoverFunctionArn}", "Payload": {"action": "escalate", "pair_id.$": "$.pair_id"}},
+      "Retry": [{"ErrorEquals": ["States.ALL"], "MaxAttempts": 1, "IntervalSeconds": 3}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "EscalationFailed"}],
+      "End": true
+    },
+    "Reunite": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "${HandoverFunctionArn}", "Payload": {"action": "reunite", "pair_id.$": "$.pair_id"}},
+      "Retry": [{"ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "IntervalSeconds": 2, "BackoffRate": 2}],
+      "End": true
+    },
+    "EscalationFailed": {
+      "Type": "Fail",
+      "Error": "EscalationFailed",
+      "Cause": "Could not reach the control room; the CloudWatch alarm on failed executions pages the team."
+    }
+  }
+}

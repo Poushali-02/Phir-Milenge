@@ -1,0 +1,64 @@
+// Phir Milenge authorization model.
+// Code builds these entities from DynamoDB on every request; Cedar decides.
+// Models (Rekognition, Transcribe, Bedrock) never appear here: they only
+// create CandidatePairs, and a pair can do nothing until volunteers approve it.
+
+entity Camp;
+
+entity Desk {
+  camp: Camp,
+};
+
+// role: "desk"    = verification desk volunteer (tablet/desktop)
+//       "field"   = field volunteer (QR scanner, found intake, Ishaara)
+//       "admin"   = control room / privacy officer
+entity Volunteer in [Desk] {
+  desk: Desk,
+  role: String,
+};
+
+// A family_cluster_id. desk = the desk that owns the family's ticket.
+entity Cluster {
+  desk: Desk,
+};
+
+// One person in a cluster. age is the reported or estimated age; code sends 0
+// when unknown, which Cedar then treats as a minor (fail closed).
+entity Node in [Cluster] {
+  age: Long,
+  consent_recorded: Bool,
+};
+
+// A proposed match (from QR band, Rekognition, Ishaara or a typed search).
+// status: "pending_review" | "handover_pending" | "rejected" | "reunited"
+entity CandidatePair {
+  desk: Desk,
+  missing_node: Node,
+  found_node: Node,
+  status: String,
+  first_approver?: Volunteer,
+  second_approver?: Volunteer,
+};
+
+entity FaceCollection;
+entity QrBand;
+entity AuditLog;
+
+action CreateCluster appliesTo { principal: Volunteer, resource: Desk };
+action ReadCluster appliesTo { principal: Volunteer, resource: Cluster };
+action ScanQr appliesTo { principal: Volunteer, resource: QrBand };
+action IndexFace appliesTo { principal: Volunteer, resource: Node };
+action BrowseFaces appliesTo { principal: Volunteer, resource: FaceCollection };
+
+action ViewCandidatePair, ApprovePair, RejectPair, StartHandover, ConfirmHandover
+  appliesTo { principal: Volunteer, resource: CandidatePair };
+
+// Seeing the rest of a family is allowed only while holding a live pair
+// that involves a member of that family.
+action ViewClusterContext appliesTo {
+  principal: Volunteer,
+  resource: Cluster,
+  context: { active_pair?: CandidatePair },
+};
+
+action ViewAudit appliesTo { principal: Volunteer, resource: AuditLog };
