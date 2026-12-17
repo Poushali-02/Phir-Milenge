@@ -1,0 +1,661 @@
+.gitignore
+  s_90c60e42d38930::t_dcd5bcaaa6a538 1-10
+  s_90c60e42d38930::t_ddfca0fd36d18f 11
+  s_90c60e42d38930::t_14978394e5a73b 12
+README.md
+  s_90c60e42d38930::t_1641bdd2ffe09c 1-36,41-48,50-52,72-83
+  s_90c60e42d38930::t_61dbbd4fc543b7 49,54-56
+amplify.yml
+  s_90c60e42d38930::t_ceefdeb085acd1 1-15
+backend/data/districts_in.json
+  s_90c60e42d38930::t_8f90ccb5492446 1-379
+backend/handlers/cluster_intake.py
+  s_90c60e42d38930::t_c43d4c9f43c8a4 1-174
+backend/handlers/intake_found.py
+  s_90c60e42d38930::t_8c0f8776597ec8 1-230
+backend/handlers/ishaara_parser.py
+  s_90c60e42d38930::t_574869129b912c 1-98
+backend/handlers/public_api.py
+  s_90c60e42d38930::t_718d0ccfc610ce 1-97
+backend/handlers/purge_vectors.py
+  s_90c60e42d38930::t_718d0ccfc610ce 1-65
+backend/handlers/qr_scan.py
+  s_90c60e42d38930::t_ddcbcb4bac7b07 1-56
+backend/handlers/sfn_handover.py
+  s_90c60e42d38930::t_91fb34aca5c725 1-87
+backend/handlers/telegram_webhook.py
+  s_90c60e42d38930::t_dae8a61abfd112 1-107
+backend/handlers/verify_pair.py
+  s_90c60e42d38930::t_1216eaefdc2089 1-3,5-7,9-62,65-134,150-151,153-168
+  s_90c60e42d38930::t_447675d5b680ae 4,63-64
+  s_90c60e42d38930::t_6ae1fa25349e81 8,135-149,152
+backend/handlers/ws_handlers.py
+  s_90c60e42d38930::t_718d0ccfc610ce 1-37
+backend/policies/rules.cedar
+  s_90c60e42d38930::t_397d1ed4ddafc7 1-105
+backend/policies/schema.cedarschema
+  s_90c60e42d38930::t_397d1ed4ddafc7 1-64
+backend/requirements.txt
+  s_90c60e42d38930::t_6ae1fa25349e81 1-6
+backend/shared/audit.py
+  s_90c60e42d38930::t_14d10790c33b33 1-117
+backend/shared/authz.py
+  s_90c60e42d38930::t_7099fc407912ac 1-140
+backend/shared/db.py
+  s_90c60e42d38930::t_d8fc204215d3dd 1-52,54-411,414-482
+  s_90c60e42d38930::t_ddcbcb4bac7b07 53
+  s_90c60e42d38930::t_447675d5b680ae 412-413
+backend/shared/handover.py
+  s_90c60e42d38930::t_9d93b71add9b1f 1-64
+backend/shared/http.py
+  s_90c60e42d38930::t_a780d8c45aed4f 1-121
+backend/shared/ishaara.py
+  s_90c60e42d38930::t_d8f7d51a0f1b9e 1-136
+backend/shared/matcher.py
+  s_90c60e42d38930::t_5068111ab55aad 7-52,58-71,73-74,77,81-99,108,113-158,164-198,205-213,221-223
+  s_90c60e42d38930::t_0ce721115dd588 100-105,216,218
+  s_90c60e42d38930::t_c138ff3d4ed70a 201-202,217
+backend/shared/notify.py
+  s_90c60e42d38930::t_0601074adef777 1-70
+backend/shared/pickup.py
+  s_90c60e42d38930::t_1ed972c61e846c 1-38
+backend/statemachines/handover.asl.json
+  s_90c60e42d38930::t_40e48f9f4066c3 1-56
+docs/AWS_SETUP.md
+  s_90c60e42d38930::t_657b1fe84bfb3f 1-261
+frontend/.env.example
+  s_90c60e42d38930::t_ceefdeb085acd1 1-7
+  s_90c60e42d38930::t_1641bdd2ffe09c 8-9
+frontend/.env.mock
+  s_90c60e42d38930::t_ddfca0fd36d18f 1
+frontend/index.html
+  s_90c60e42d38930::t_ceefdeb085acd1 1-14
+frontend/package.json
+  s_90c60e42d38930::t_ceefdeb085acd1 1-7,9-12,18-21,23-29
+  s_90c60e42d38930::t_ddfca0fd36d18f 8
+frontend/public/manifest.json
+  s_90c60e42d38930::t_ceefdeb085acd1 1-9
+frontend/public/sw.js
+  s_90c60e42d38930::t_ceefdeb085acd1 1-13
+frontend/src/api.ts
+  s_90c60e42d38930::t_c538b70326ab5f 1,3,5-9,11,13-15,18,21-22,24-30
+  s_90c60e42d38930::t_ceefdeb085acd1 2,4,10,12,16-17,19-20,23,31
+frontend/src/auth.ts
+  s_90c60e42d38930::t_c538b70326ab5f 1-82
+frontend/src/components/Camera.tsx
+  s_90c60e42d38930::t_97e279dc2cb3b6 1-23
+frontend/src/components/ConsentRecorder.tsx
+  s_90c60e42d38930::t_97e279dc2cb3b6 1-55
+frontend/src/components/QR.tsx
+  s_90c60e42d38930::t_97e279dc2cb3b6 1-15
+frontend/src/components/ui.tsx
+  s_90c60e42d38930::t_97e279dc2cb3b6 1-20
+frontend/src/config.ts
+  s_90c60e42d38930::t_c538b70326ab5f 1-2,4-12
+  s_90c60e42d38930::t_ceefdeb085acd1 3,13
+frontend/src/districts.ts
+  s_90c60e42d38930::t_9fe807cda6895e 1-2
+frontend/src/main.tsx
+  s_90c60e42d38930::t_ea22980fce212f 1,3-9,11-12,14,16-36,38-42,46-51,53-62,64-74,78
+  s_90c60e42d38930::t_ceefdeb085acd1 2,10,13,15,37,43-45,52,63,75-77,79
+frontend/src/media.ts
+  s_90c60e42d38930::t_c538b70326ab5f 1-50
+frontend/src/mock.ts
+  s_90c60e42d38930::t_4423ec23d9e7fc 1-35,37-96,98-280,282-299
+  s_90c60e42d38930::t_fc3e21b0d99936 97,281
+frontend/src/styles.css
+  s_90c60e42d38930::t_ea22980fce212f 1-40,42-63
+  s_90c60e42d38930::t_fc3e21b0d99936 64-70
+frontend/src/transcribe.ts
+  s_90c60e42d38930::t_424d6580021277 1-85,87-121
+  s_90c60e42d38930::t_60001db8affae4 86
+frontend/src/views/ClusterIntake.tsx
+  s_90c60e42d38930::t_9fe807cda6895e 1-166
+frontend/src/views/FoundIntake.tsx
+  s_90c60e42d38930::t_b24c56a0d5573c 1-116
+frontend/src/views/Ishaara.tsx
+  s_90c60e42d38930::t_61dbbd4fc543b7 1-87
+frontend/src/views/Login.tsx
+  s_90c60e42d38930::t_975597d1c26d45 1-61
+frontend/src/views/Privacy.tsx
+  s_90c60e42d38930::t_8d8536c476d86e 1-64
+frontend/src/views/PublicCounts.tsx
+  s_90c60e42d38930::t_ceefdeb085acd1 1-25
+frontend/src/views/QrScanner.tsx
+  s_90c60e42d38930::t_b24c56a0d5573c 1-80
+frontend/src/views/Queue.tsx
+  s_90c60e42d38930::t_8d8536c476d86e 1-158
+frontend/src/views/StatusPage.tsx
+  s_90c60e42d38930::t_fc3e21b0d99936 1,4,9,13-14,17-19,23-47,50,52-53,55,57,60
+  s_90c60e42d38930::t_ceefdeb085acd1 2-3,5-8,10-12,15-16,20-22,48-49,51,54,56,58-59,61-63
+frontend/src/vite-env.d.ts
+  s_90c60e42d38930::t_ceefdeb085acd1 1
+frontend/tsconfig.json
+  s_90c60e42d38930::t_ceefdeb085acd1 1-2,5-13
+frontend/tsconfig.tsbuildinfo
+  s_90c60e42d38930::t_60001db8affae4 1
+frontend/vite.config.ts
+  s_90c60e42d38930::t_ceefdeb085acd1 1-3
+  s_90c60e42d38930::t_fc3e21b0d99936 4-8
+policies/rules.cedar
+  s_90c60e42d38930::t_4976e87452bcb7 1-105
+policies/schema.cedarschema
+  s_90c60e42d38930::t_789ab894786783 1-64
+pytest.ini
+  s_90c60e42d38930::t_b26568418f112a 1-3
+requirements-dev.txt
+  s_90c60e42d38930::t_6ae1fa25349e81 1-5
+samconfig.toml
+  s_90c60e42d38930::t_dcd5bcaaa6a538 1-17
+scripts/sync_policies.py
+  s_90c60e42d38930::t_397d1ed4ddafc7 1-13
+template.yaml
+  s_90c60e42d38930::t_83fda32b42ed75 1-728
+tests/conftest.py
+  s_90c60e42d38930::t_33621748a1f264 1-12
+tests/load_smoke_test.py
+  s_90c60e42d38930::t_dcd5bcaaa6a538 1-55
+tests/test_audit_chain.py
+  s_90c60e42d38930::t_6b95a5acf992ce 1-91
+tests/test_cedar_policies.py
+  s_90c60e42d38930::t_bc033336ee48a0 1-210
+  s_90c60e42d38930::t_397d1ed4ddafc7 211-218
+tests/test_clusters.py
+  s_90c60e42d38930::t_447675d5b680ae 1-204
+tests/test_handlers_flow.py
+  s_90c60e42d38930::t_b26568418f112a 1-164
+tests/test_matcher.py
+  s_90c60e42d38930::t_c3fd2eb642bb3f 1-165
+  s_90c60e42d38930::t_c138ff3d4ed70a 166-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "3.9.1",
+  "base_commit_sha": "3296c079a9968e66a6b86e4c567f7f1cd86b7337",
+  "branch": "main",
+  "prompts": {
+    "s_90c60e42d38930": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e67e3425-6497-4d0b-91f3-56830caf9950",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:cdd033956f684cfb8216bd67baee0652c9ea9fbfa335b7b2b7bb4fcaddfb3b43",
+      "total_additions": 7230,
+      "total_deletions": 99,
+      "accepted_lines": 7069,
+      "overriden_lines": 23
+    }
+  },
+  "sessions": {
+    "s_90c60e42d38930": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e67e3425-6497-4d0b-91f3-56830caf9950",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:cdd033956f684cfb8216bd67baee0652c9ea9fbfa335b7b2b7bb4fcaddfb3b43",
+      "stats": {
+        "total_additions": 7230,
+        "total_deletions": 99,
+        "accepted_lines": 7069,
+        "overriden_lines": 23,
+        "files": {
+          ".claude/launch.json": {
+            "total_additions": 11,
+            "total_deletions": 0,
+            "accepted_lines": 0,
+            "overriden_lines": 0
+          },
+          ".gitignore": {
+            "total_additions": 12,
+            "total_deletions": 0,
+            "accepted_lines": 12,
+            "overriden_lines": 0
+          },
+          "README.md": {
+            "total_additions": 84,
+            "total_deletions": 2,
+            "accepted_lines": 63,
+            "overriden_lines": 3
+          },
+          "amplify.yml": {
+            "total_additions": 15,
+            "total_deletions": 0,
+            "accepted_lines": 15,
+            "overriden_lines": 0
+          },
+          "backend/data/districts_in.json": {
+            "total_additions": 379,
+            "total_deletions": 0,
+            "accepted_lines": 379,
+            "overriden_lines": 0
+          },
+          "backend/handlers/cluster_intake.py": {
+            "total_additions": 179,
+            "total_deletions": 5,
+            "accepted_lines": 174,
+            "overriden_lines": 0
+          },
+          "backend/handlers/intake_found.py": {
+            "total_additions": 233,
+            "total_deletions": 3,
+            "accepted_lines": 230,
+            "overriden_lines": 0
+          },
+          "backend/handlers/ishaara_parser.py": {
+            "total_additions": 98,
+            "total_deletions": 0,
+            "accepted_lines": 98,
+            "overriden_lines": 0
+          },
+          "backend/handlers/public_api.py": {
+            "total_additions": 97,
+            "total_deletions": 0,
+            "accepted_lines": 97,
+            "overriden_lines": 0
+          },
+          "backend/handlers/purge_vectors.py": {
+            "total_additions": 65,
+            "total_deletions": 0,
+            "accepted_lines": 65,
+            "overriden_lines": 0
+          },
+          "backend/handlers/qr_scan.py": {
+            "total_additions": 56,
+            "total_deletions": 0,
+            "accepted_lines": 56,
+            "overriden_lines": 0
+          },
+          "backend/handlers/sfn_handover.py": {
+            "total_additions": 87,
+            "total_deletions": 0,
+            "accepted_lines": 87,
+            "overriden_lines": 0
+          },
+          "backend/handlers/telegram_webhook.py": {
+            "total_additions": 109,
+            "total_deletions": 2,
+            "accepted_lines": 107,
+            "overriden_lines": 0
+          },
+          "backend/handlers/verify_pair.py": {
+            "total_additions": 171,
+            "total_deletions": 3,
+            "accepted_lines": 168,
+            "overriden_lines": 0
+          },
+          "backend/handlers/ws_handlers.py": {
+            "total_additions": 37,
+            "total_deletions": 0,
+            "accepted_lines": 37,
+            "overriden_lines": 0
+          },
+          "backend/policies/rules.cedar": {
+            "total_additions": 105,
+            "total_deletions": 0,
+            "accepted_lines": 105,
+            "overriden_lines": 0
+          },
+          "backend/policies/schema.cedarschema": {
+            "total_additions": 64,
+            "total_deletions": 0,
+            "accepted_lines": 64,
+            "overriden_lines": 0
+          },
+          "backend/requirements.txt": {
+            "total_additions": 6,
+            "total_deletions": 0,
+            "accepted_lines": 6,
+            "overriden_lines": 0
+          },
+          "backend/shared/audit.py": {
+            "total_additions": 118,
+            "total_deletions": 1,
+            "accepted_lines": 117,
+            "overriden_lines": 0
+          },
+          "backend/shared/authz.py": {
+            "total_additions": 140,
+            "total_deletions": 0,
+            "accepted_lines": 140,
+            "overriden_lines": 0
+          },
+          "backend/shared/db.py": {
+            "total_additions": 493,
+            "total_deletions": 11,
+            "accepted_lines": 482,
+            "overriden_lines": 0
+          },
+          "backend/shared/handover.py": {
+            "total_additions": 64,
+            "total_deletions": 0,
+            "accepted_lines": 64,
+            "overriden_lines": 0
+          },
+          "backend/shared/http.py": {
+            "total_additions": 122,
+            "total_deletions": 1,
+            "accepted_lines": 121,
+            "overriden_lines": 0
+          },
+          "backend/shared/ishaara.py": {
+            "total_additions": 136,
+            "total_deletions": 0,
+            "accepted_lines": 136,
+            "overriden_lines": 0
+          },
+          "backend/shared/matcher.py": {
+            "total_additions": 221,
+            "total_deletions": 4,
+            "accepted_lines": 187,
+            "overriden_lines": 14
+          },
+          "backend/shared/notify.py": {
+            "total_additions": 70,
+            "total_deletions": 0,
+            "accepted_lines": 70,
+            "overriden_lines": 0
+          },
+          "backend/shared/pickup.py": {
+            "total_additions": 38,
+            "total_deletions": 0,
+            "accepted_lines": 38,
+            "overriden_lines": 0
+          },
+          "backend/statemachines/handover.asl.json": {
+            "total_additions": 56,
+            "total_deletions": 0,
+            "accepted_lines": 56,
+            "overriden_lines": 0
+          },
+          "docs/AWS_SETUP.md": {
+            "total_additions": 269,
+            "total_deletions": 8,
+            "accepted_lines": 261,
+            "overriden_lines": 0
+          },
+          "frontend/.env.example": {
+            "total_additions": 9,
+            "total_deletions": 0,
+            "accepted_lines": 9,
+            "overriden_lines": 0
+          },
+          "frontend/.env.mock": {
+            "total_additions": 1,
+            "total_deletions": 0,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "frontend/index.html": {
+            "total_additions": 14,
+            "total_deletions": 0,
+            "accepted_lines": 14,
+            "overriden_lines": 0
+          },
+          "frontend/package.json": {
+            "total_additions": 23,
+            "total_deletions": 1,
+            "accepted_lines": 23,
+            "overriden_lines": 2
+          },
+          "frontend/public/manifest.json": {
+            "total_additions": 9,
+            "total_deletions": 0,
+            "accepted_lines": 9,
+            "overriden_lines": 0
+          },
+          "frontend/public/sw.js": {
+            "total_additions": 13,
+            "total_deletions": 0,
+            "accepted_lines": 13,
+            "overriden_lines": 0
+          },
+          "frontend/src/api.ts": {
+            "total_additions": 38,
+            "total_deletions": 7,
+            "accepted_lines": 31,
+            "overriden_lines": 0
+          },
+          "frontend/src/auth.ts": {
+            "total_additions": 82,
+            "total_deletions": 0,
+            "accepted_lines": 82,
+            "overriden_lines": 0
+          },
+          "frontend/src/components/Camera.tsx": {
+            "total_additions": 23,
+            "total_deletions": 0,
+            "accepted_lines": 23,
+            "overriden_lines": 0
+          },
+          "frontend/src/components/ConsentRecorder.tsx": {
+            "total_additions": 55,
+            "total_deletions": 0,
+            "accepted_lines": 55,
+            "overriden_lines": 0
+          },
+          "frontend/src/components/QR.tsx": {
+            "total_additions": 15,
+            "total_deletions": 0,
+            "accepted_lines": 15,
+            "overriden_lines": 0
+          },
+          "frontend/src/components/ui.tsx": {
+            "total_additions": 20,
+            "total_deletions": 0,
+            "accepted_lines": 20,
+            "overriden_lines": 0
+          },
+          "frontend/src/config.ts": {
+            "total_additions": 19,
+            "total_deletions": 6,
+            "accepted_lines": 13,
+            "overriden_lines": 0
+          },
+          "frontend/src/districts.ts": {
+            "total_additions": 2,
+            "total_deletions": 0,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          },
+          "frontend/src/main.tsx": {
+            "total_additions": 87,
+            "total_deletions": 8,
+            "accepted_lines": 79,
+            "overriden_lines": 0
+          },
+          "frontend/src/media.ts": {
+            "total_additions": 50,
+            "total_deletions": 0,
+            "accepted_lines": 50,
+            "overriden_lines": 0
+          },
+          "frontend/src/mock.ts": {
+            "total_additions": 301,
+            "total_deletions": 2,
+            "accepted_lines": 298,
+            "overriden_lines": 1
+          },
+          "frontend/src/styles.css": {
+            "total_additions": 70,
+            "total_deletions": 0,
+            "accepted_lines": 69,
+            "overriden_lines": 1
+          },
+          "frontend/src/transcribe.ts": {
+            "total_additions": 125,
+            "total_deletions": 4,
+            "accepted_lines": 121,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/ClusterIntake.tsx": {
+            "total_additions": 166,
+            "total_deletions": 0,
+            "accepted_lines": 166,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/FoundIntake.tsx": {
+            "total_additions": 116,
+            "total_deletions": 0,
+            "accepted_lines": 116,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Ishaara.tsx": {
+            "total_additions": 94,
+            "total_deletions": 7,
+            "accepted_lines": 87,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Login.tsx": {
+            "total_additions": 61,
+            "total_deletions": 0,
+            "accepted_lines": 61,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Privacy.tsx": {
+            "total_additions": 64,
+            "total_deletions": 0,
+            "accepted_lines": 64,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/PublicCounts.tsx": {
+            "total_additions": 25,
+            "total_deletions": 0,
+            "accepted_lines": 25,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/QrScanner.tsx": {
+            "total_additions": 80,
+            "total_deletions": 0,
+            "accepted_lines": 80,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Queue.tsx": {
+            "total_additions": 158,
+            "total_deletions": 0,
+            "accepted_lines": 158,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/StatusPage.tsx": {
+            "total_additions": 80,
+            "total_deletions": 17,
+            "accepted_lines": 63,
+            "overriden_lines": 0
+          },
+          "frontend/src/vite-env.d.ts": {
+            "total_additions": 1,
+            "total_deletions": 0,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "frontend/tsconfig.json": {
+            "total_additions": 13,
+            "total_deletions": 0,
+            "accepted_lines": 11,
+            "overriden_lines": 2
+          },
+          "frontend/tsconfig.tsbuildinfo": {
+            "total_additions": 3,
+            "total_deletions": 3,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "frontend/vite.config.ts": {
+            "total_additions": 9,
+            "total_deletions": 1,
+            "accepted_lines": 8,
+            "overriden_lines": 0
+          },
+          "policies/rules.cedar": {
+            "total_additions": 105,
+            "total_deletions": 0,
+            "accepted_lines": 105,
+            "overriden_lines": 0
+          },
+          "policies/schema.cedarschema": {
+            "total_additions": 64,
+            "total_deletions": 0,
+            "accepted_lines": 64,
+            "overriden_lines": 0
+          },
+          "pytest.ini": {
+            "total_additions": 3,
+            "total_deletions": 0,
+            "accepted_lines": 3,
+            "overriden_lines": 0
+          },
+          "requirements-dev.txt": {
+            "total_additions": 5,
+            "total_deletions": 0,
+            "accepted_lines": 5,
+            "overriden_lines": 0
+          },
+          "samconfig.toml": {
+            "total_additions": 17,
+            "total_deletions": 0,
+            "accepted_lines": 17,
+            "overriden_lines": 0
+          },
+          "scripts/sync_policies.py": {
+            "total_additions": 13,
+            "total_deletions": 0,
+            "accepted_lines": 13,
+            "overriden_lines": 0
+          },
+          "template.yaml": {
+            "total_additions": 728,
+            "total_deletions": 0,
+            "accepted_lines": 728,
+            "overriden_lines": 0
+          },
+          "tests/conftest.py": {
+            "total_additions": 12,
+            "total_deletions": 0,
+            "accepted_lines": 12,
+            "overriden_lines": 0
+          },
+          "tests/load_smoke_test.py": {
+            "total_additions": 55,
+            "total_deletions": 0,
+            "accepted_lines": 55,
+            "overriden_lines": 0
+          },
+          "tests/test_audit_chain.py": {
+            "total_additions": 92,
+            "total_deletions": 1,
+            "accepted_lines": 91,
+            "overriden_lines": 0
+          },
+          "tests/test_cedar_policies.py": {
+            "total_additions": 218,
+            "total_deletions": 0,
+            "accepted_lines": 218,
+            "overriden_lines": 0
+          },
+          "tests/test_clusters.py": {
+            "total_additions": 204,
+            "total_deletions": 0,
+            "accepted_lines": 204,
+            "overriden_lines": 0
+          },
+          "tests/test_handlers_flow.py": {
+            "total_additions": 166,
+            "total_deletions": 2,
+            "accepted_lines": 164,
+            "overriden_lines": 0
+          },
+          "tests/test_matcher.py": {
+            "total_additions": 187,
+            "total_deletions": 0,
+            "accepted_lines": 187,
+            "overriden_lines": 0
+          }
+        }
+      }
+    }
+  },
+  "integrity": {"v":1,"commit":"3296c079a9968e66a6b86e4c567f7f1cd86b7337","tree":"aeb594e37a0087126c954b65fd9320faeabc84df","files":{".gitignore":"4a7254a62747645d44c1dde5cdc6b601287dbb1e","README.md":"edae8ae878b1d0f06ff637ba4d8b5c6957a341b3","amplify.yml":"8c81a27a314ac8e762e798350ecff830a672b49c","backend/data/districts_in.json":"ed1c8629f9d7e149a52b37f25c0105ffe3d8d0b6","backend/handlers/cluster_intake.py":"a0bd4bce2564882ad4670bfafa0528bc33645af0","backend/handlers/intake_found.py":"06205892bea956d82b68acf39b2e2f01a133eb45","backend/handlers/ishaara_parser.py":"58c9025459e68696c37ea3f20bb216a97ed63899","backend/handlers/public_api.py":"10db74d0269e396822946b1b396b84efe37aea30","backend/handlers/purge_vectors.py":"e524674214035434e6955573fd4862412fae55e1","backend/handlers/qr_scan.py":"96c26da5fa5e4b86c393ff07c74e1b6c345ded26","backend/handlers/sfn_handover.py":"e18d909c28b8aaa1ead17d25daab99aaa35d52a1","backend/handlers/telegram_webhook.py":"b7f709bf09886431d4c071cf9145116c4564ff26","backend/handlers/verify_pair.py":"792416395b70678420ae8219033ff8dc8f0a16c4","backend/handlers/ws_handlers.py":"5d9795848f1587866ca14b023038d873f6cd6f1e","backend/policies/rules.cedar":"c574fecc75c496c88e9c7d1618b18573868f86ac","backend/policies/schema.cedarschema":"97ca102042f326c6df81adfb89abf3c3a5ad7f24","backend/requirements.txt":"e2f62b05e9f83afc487f5b6f643412459ff8b160","backend/shared/audit.py":"390aa891ab64be4abbc8c859d338e0f4aa3a68c0","backend/shared/authz.py":"1cd07ea422afce3b796f48a6246d8dba9afb19be","backend/shared/db.py":"cc43e9fadc0eb6977298fce6edaad4bfb632816b","backend/shared/handover.py":"9defb31d6678784bdf583b35a60a6e652f6bed37","backend/shared/http.py":"bced788fb678fda33c6823898dca478919782e85","backend/shared/ishaara.py":"081d835e9dd5b57096dd27cff11708f3c8351c32","backend/shared/matcher.py":"e4446d84dd37047c1f9c01f22d2225f5a1c66eb0","backend/shared/notify.py":"184582ea83102e90d90b23170a8dc101d805abb5","backend/shared/pickup.py":"c81298e973fc6f6a7a998bc69091dc2b7d7b3a53","backend/statemachines/handover.asl.json":"aaf3bedda4a55071696ad8a95fcb855fbce1ff12","docs/AWS_SETUP.md":"84f03943aacc7a44842813f923a31e1bac6c63c9","frontend/.env.example":"188293a077c3b0313aae817c010f29c9d485a9cc","frontend/.env.mock":"8f4da1839327b0234b8b5cca5daa1ceda757ac74","frontend/index.html":"707f839e94e4e1db57469af76033991faad68161","frontend/package.json":"d0ebdca9477b60b20b74190bd0cd6e95648057e0","frontend/public/manifest.json":"0b1363f28ab980d1fe3f766067e6ff06d722ef43","frontend/public/sw.js":"ced2cd0115899cd42e6b8a353ff900f8569cb517","frontend/src/api.ts":"5c83473cf4d7c288af817a661fc1168155d595ac","frontend/src/auth.ts":"ce4f8f365b7d38a21252052e287a9b4286ace9a9","frontend/src/components/Camera.tsx":"0f887a573e1728bb5c3e8e7144a58f80e77c04ed","frontend/src/components/ConsentRecorder.tsx":"c2b10ea300c55a4b40572c436f2f7c0ad6a59838","frontend/src/components/QR.tsx":"5554739ebfb647c2d46493edb301cd1f2e1f1eba","frontend/src/components/ui.tsx":"645cccc242e5b3ffb5f1a45db16840a5bc627c57","frontend/src/config.ts":"3827d137fb4427dc0c612ed427439cc02957d948","frontend/src/districts.ts":"525a6779c2af53300a257757245258cf0481f4e1","frontend/src/main.tsx":"74788957123183af51ceeb59f31550faa341fa1b","frontend/src/media.ts":"d977d6146f58b1a032621c18ad21765c16100ac0","frontend/src/mock.ts":"d18a1edc504bf972b64b944f931a78c2e26890b9","frontend/src/styles.css":"b347a9f831410a87180cd3a7097272bfbe7c0f68","frontend/src/transcribe.ts":"716092e8e6dba3fc04222b3c04e426f54803a485","frontend/src/views/ClusterIntake.tsx":"7b0901e93415481e8645c0a27dfe0f4a095f1056","frontend/src/views/FoundIntake.tsx":"6e2c29d465cebaa6111ae5ccff0fdaee46a76e6b","frontend/src/views/Ishaara.tsx":"d0204e7c3d52d7e248bda12702979bc60821c631","frontend/src/views/Login.tsx":"e0bc3c7aa93c28fd6ca55b3fddd31800ff0255a7","frontend/src/views/Privacy.tsx":"44e42fc98d8598864f09853c08c828c825442e14","frontend/src/views/PublicCounts.tsx":"8f0bcc30c0056bf02f5e9fdc6cf15cc17c1ba1b9","frontend/src/views/QrScanner.tsx":"d6eec81184619461c6e835a63c4ef45e07b28739","frontend/src/views/Queue.tsx":"0601eda7c512dc6ae8b1ef4dccacc976f21b8f16","frontend/src/views/StatusPage.tsx":"ae4faeff2a7081bb11f2e558a520aa35656596cc","frontend/src/vite-env.d.ts":"11f02fe2a0061d6e6e1f271b21da95423b448b32","frontend/tsconfig.json":"a4ad7cf4cea4a1bf57f1a8de7cd26f2fe8f4b307","frontend/tsconfig.tsbuildinfo":"da0e8235b0cd16459a6b64b50a1cb0f3a821f243","frontend/vite.config.ts":"fdcf443bff0a29b639211f3ff52b4a70daf0f4c1","policies/rules.cedar":"c574fecc75c496c88e9c7d1618b18573868f86ac","policies/schema.cedarschema":"97ca102042f326c6df81adfb89abf3c3a5ad7f24","pytest.ini":"27eec68ed708999a4b2ac00f8334a17f04c974cc","requirements-dev.txt":"2d66185e05fd1efd4dd8507ab3317c8801b690df","samconfig.toml":"19c317e5467e010696a6154582998e64e28d3db4","scripts/sync_policies.py":"430b22df5cb3ffa98e58c76e949d9f8cf48a0442","template.yaml":"6e2b7b6dfec213aea84e38728858eb0d5798ddcc","tests/conftest.py":"d740500732968d83ed01e743bad8241cc830a433","tests/load_smoke_test.py":"8827f1612bc3500954ee94a66992e2c73419f95a","tests/test_audit_chain.py":"1f2b95dc1842d04257aed35fbba5440d9a31c73b","tests/test_cedar_policies.py":"77146b6cf2be2aeda8a92aea4d2ea59b4c39b74c","tests/test_clusters.py":"9a3a964b606778a2339ef15daf9431ef4a448cf4","tests/test_handlers_flow.py":"3a9c963fe028e4184f3f4f33cbc7a729bef7058d","tests/test_matcher.py":"db7880581f19a6dd1a22db1ebee74eff0928d546"},"digest":"6857582f4a44c7371ddb05a0823cfd5c20ef0fef8165de7e5b1108b41030a2a3"}
+}
