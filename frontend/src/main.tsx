@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { currentUser, signOut, type Role, type User } from "./auth";
 import { config } from "./config";
 import { ClusterIntake } from "./views/ClusterIntake";
+import { ControlRoom } from "./views/ControlRoom";
 import { FoundIntake } from "./views/FoundIntake";
 import { Ishaara } from "./views/Ishaara";
 import { Login } from "./views/Login";
@@ -21,6 +22,7 @@ const SCREENS: Screen[] = [
   { path: "/scan", label: "Scan band", roles: ["field", "desk"], render: (_, go) => <QrScanner go={go} /> },
   { path: "/found", label: "Found person", roles: ["field", "desk"], render: () => <FoundIntake /> },
   { path: "/ishaara", label: "Ishaara", roles: ["field", "desk"], render: () => <Ishaara /> },
+  { path: "/control-room", label: "Control room", roles: ["admin"], render: () => <ControlRoom /> },
   { path: "/privacy", label: "Privacy", roles: ["desk", "admin"], render: () => <Privacy /> },
 ];
 

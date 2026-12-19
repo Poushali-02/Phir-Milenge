@@ -33,7 +33,7 @@ from decimal import Decimal
 from typing import Any, Iterable
 
 import boto3
-from boto3.dynamodb.conditions import Key
+from boto3.dynamodb.conditions import Attr, Key
 from botocore.exceptions import ClientError
 
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "7"))
@@ -185,7 +185,7 @@ class Repo:
         meta = {
             "PK": f"CLUSTER#{cid}", "SK": "META", "type": "CLUSTER",
             "cluster_id": cid, "desk_id": desk_id, "mode": mode,
-            "anchor_hash": ahash, "anchor_chat_id": None,
+            "anchor_hash": ahash, "anchor_contact": anchor_contact, "anchor_chat_id": None,
             "status": status, "status_link_token": link_token,
             "alerts_subscribed": True,
             "created_by": created_by, "created_at": ts, "expires_at": exp,
@@ -359,6 +359,53 @@ class Repo:
             if "LastEvaluatedKey" not in r or len(out) >= limit:
                 return out[:limit]
             kwargs["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+
+    def control_room_records(self) -> list[dict]:
+        """All reported/missing-person records across desks for Control Room / admin."""
+        clusters: dict[str, dict] = {}
+        nodes: list[dict] = []
+        kw: dict[str, Any] = {
+            "FilterExpression": Attr("type").is_in(["CLUSTER", "NODE"]),
+        }
+        while True:
+            r = self.table.scan(**kw)
+            for item in r.get("Items", []):
+                cid = item.get("cluster_id", "")
+                if not cid.startswith("CLUSTER-"):
+                    continue
+                if item.get("type") == "CLUSTER":
+                    clusters[cid] = item
+                elif item.get("type") == "NODE":
+                    nodes.append(item)
+            if "LastEvaluatedKey" not in r:
+                break
+            kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+
+        records = []
+        for n in nodes:
+            if n.get("status") == SAFE:
+                continue
+            c = clusters.get(n["cluster_id"], {})
+            records.append({
+                "cluster_id": n["cluster_id"],
+                "person_id": n["person_id"],
+                "name": n.get("name", ""),
+                "age": int(n["age"]) if n.get("age") is not None else None,
+                "gender": n.get("gender", ""),
+                "district": n.get("district", ""),
+                "marks": n.get("marks", ""),
+                "status": n.get("status", MISSING),
+                "desk_id": c.get("desk_id", ""),
+                "anchor_contact": c.get("anchor_contact", ""),
+                "anchor_linked": bool(c.get("anchor_chat_id")),
+                "created_by": c.get("created_by", ""),
+                "found_at_desk": n.get("found_at_desk", ""),
+                "found_by": n.get("found_by", ""),
+                "created_at": int(n.get("created_at") or c.get("created_at") or 0),
+                "updated_at": int(n.get("updated_at") or n.get("created_at") or 0),
+            })
+        records.sort(key=lambda x: x["created_at"], reverse=True)
+        return records
 
     # -------------------------------------------------------- candidate pairs
 

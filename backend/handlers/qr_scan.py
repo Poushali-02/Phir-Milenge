@@ -39,7 +39,7 @@ def _scan(event: dict):
     if node["status"] in (db.FOUND_UNVERIFIED, db.HANDOVER_PENDING, db.REUNITED):
         return 200, {"already": node["status"], "cluster_id": cid, "person": person}
 
-    repo.set_node_status(cid, pid, db.FOUND_UNVERIFIED, found_at_desk=vol.desk_id)
+    repo.set_node_status(cid, pid, db.FOUND_UNVERIFIED, found_at_desk=vol.desk_id, found_by=vol.id)
     pair = repo.create_pair(vol.desk_id, (cid, pid), (cid, pid), "qr_band", 100.0)
     audit.append(vol.id, "ScanQr", f"{cid}/{pid}", {"pair": pair["pair_id"], "desk": vol.desk_id})
     notify.family_update(
@@ -47,6 +47,10 @@ def _scan(event: dict):
         f"{node.get('name', 'Your family member')} was found by band at camp {vol.camp_id}. "
         "Stay where you are; you will get a pickup code shortly.",
         kind="found",
+    )
+    notify.control_room(
+        f"FOUND VIA QR ({cid}): {node.get('name', '?')} at {vol.desk_id}\n"
+        f"Status: Possible Match (awaiting desk verify) | Field volunteer: {vol.id}"
     )
     return 200, {"cluster_id": cid, "pair_id": pair["pair_id"], "person": person,
                  "next": "Keep the person at the desk. The desk will confirm and start handover."}

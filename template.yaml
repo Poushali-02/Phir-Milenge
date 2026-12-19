@@ -573,6 +573,7 @@ Resources:
           Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/public/status/{token}", Auth: { Authorizer: NONE } }
         Audit: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /privacy/audit } }
         DenyTest: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /privacy/deny-test } }
+        ControlRoomRecords: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /control-room/records } }
 
   PurgeStreamFunction:
     Type: AWS::Serverless::Function

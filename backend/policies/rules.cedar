@@ -103,3 +103,9 @@ when {
 @id("view-audit")
 permit (principal, action == Action::"ViewAudit", resource)
 when { ["desk", "admin"].contains(principal.role) };
+
+// ---------------------------------------------------------------- control room
+
+@id("read-control-room-admin")
+permit (principal, action == Action::"ReadControlRoom", resource)
+when { principal.role == "admin" };

@@ -43,6 +43,7 @@ entity CandidatePair {
 entity FaceCollection;
 entity QrBand;
 entity AuditLog;
+entity ControlRoom;
 
 action CreateCluster appliesTo { principal: Volunteer, resource: Desk };
 action ReadCluster appliesTo { principal: Volunteer, resource: Cluster };
@@ -62,3 +63,4 @@ action ViewClusterContext appliesTo {
 };
 
 action ViewAudit appliesTo { principal: Volunteer, resource: AuditLog };
+action ReadControlRoom appliesTo { principal: Volunteer, resource: ControlRoom };

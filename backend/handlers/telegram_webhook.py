@@ -20,8 +20,11 @@ repo = db.Repo()
 audit = AuditLog(repo.table)
 
 SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+CONTROL_ROOM_CHAT = os.environ.get("CONTROL_ROOM_CHAT_ID", "")
 LABELS = {db.SAFE: "with family", db.MISSING: "searching", db.FOUND_UNVERIFIED: "possible match, checking",
           db.HANDOVER_PENDING: "found, go to desk", db.REUNITED: "reunited"}
+CR_STATUS = {db.MISSING: "Not Found", db.FOUND_UNVERIFIED: "Possible Match",
+             db.HANDOVER_PENDING: "Found (Handover)", db.REUNITED: "Reunited"}
 
 
 def _desk_for_chat(chat_id: int | str) -> str | None:
@@ -61,6 +64,22 @@ def _on_message(msg: dict) -> None:
         link = repo.table.get_item(Key={"PK": f"ANCHORCHAT#{chat_id}", "SK": "META"}).get("Item")
         notify.send_text(chat_id, _status_text(link["cluster_id"]) if link else
                          "This chat is not linked to a family. Scan the QR from the desk.")
+        return
+
+    if CONTROL_ROOM_CHAT and str(chat_id) == str(CONTROL_ROOM_CHAT) and text.split("@")[0] in ("/records", "/missing"):
+        recs = repo.control_room_records()[:20]
+        if not recs:
+            notify.send_text(chat_id, "No missing-person records yet.")
+            return
+        lines = ["Control Room Records (latest 20):"]
+        for r in recs:
+            st = CR_STATUS.get(r["status"], r["status"])
+            who = r.get("found_by") or r.get("created_by") or "-"
+            lines.append(
+                f"• {r['name']} ({r['cluster_id']}, {r['desk_id']}): {st} | "
+                f"Contact: {r.get('anchor_contact') or '-'} | Vol: {who}"
+            )
+        notify.send_text(chat_id, "\n".join(lines)[:4000])
         return
 
     desk = _desk_for_chat(chat_id)

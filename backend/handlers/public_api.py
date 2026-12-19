@@ -86,8 +86,23 @@ def deny_test(event: dict):
     return 200, {"principal": vol.id, "desk": vol.desk_id, "results": results}
 
 
+@http.api
+def control_room_records(event: dict):
+    vol = http.volunteer(event)
+    http.require(
+        authz.authorize(
+            vol.principal, "ReadControlRoom", authz.uid("ControlRoom", "main"),
+            vol.entities() + [authz.singleton("ControlRoom", "main")],
+        ),
+        "view control room records",
+    )
+    audit.append(vol.id, "ReadControlRoom", "main")
+    return 200, {"records": repo.control_room_records()}
+
+
 ROUTES = {"GET /public/counts": counts, "GET /public/status/{token}": status,
-          "GET /privacy/audit": audit_view, "POST /privacy/deny-test": deny_test}
+          "GET /privacy/audit": audit_view, "POST /privacy/deny-test": deny_test,
+          "GET /control-room/records": control_room_records}
 
 
 def handler(event, context):

@@ -14,7 +14,7 @@ import uuid
 
 import boto3
 
-from shared import authz, db, http
+from shared import authz, db, http, notify
 from shared.audit import AuditLog
 
 repo = db.Repo()
@@ -67,6 +67,12 @@ def create(event: dict):
                               "expires_at": db.now() + 86400})
     audit.append(vol.id, "CreateCluster" if not res["deduplicated"] else "JoinCluster", cid,
                  {"members": len(members), "mode": b.get("mode", "reactive")})
+    missing_names = [n.get("name", "?") for n in res["nodes"] if n.get("status") == db.MISSING]
+    if missing_names:
+        notify.control_room(
+            f"NEW MISSING ({cid}, {vol.desk_id}): {', '.join(missing_names)}\n"
+            f"Status: Not Found | Family contact: {anchor} | Desk volunteer: {vol.id}"
+        )
     return 201, {
         "cluster_id": cid,
         "deduplicated": res["deduplicated"],
@@ -84,6 +90,7 @@ def read(event: dict):
                  "read another desk's cluster")
     c = repo.get_cluster(cid)
     c.pop("anchor_hash", None)
+    c.pop("anchor_contact", None)
     for n in c["nodes"]:
         for k in ("PK", "SK", "gsi1pk", "gsi1sk"):
             n.pop(k, None)
