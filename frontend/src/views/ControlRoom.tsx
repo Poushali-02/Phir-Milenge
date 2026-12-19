@@ -58,7 +58,7 @@ export function ControlRoom() {
     <>
       <h1>Control room records</h1>
       <ErrorBox error={err} />
-      <div className="row">
+      <div className="kpi-grid">
         <Card title="Not Found"><strong>{counts.missing}</strong></Card>
         <Card title="Found / Checking"><strong>{counts.matching}</strong></Card>
         <Card title="Reunited"><strong>{counts.reunited}</strong></Card>
@@ -80,7 +80,8 @@ export function ControlRoom() {
           <button onClick={load}>Refresh</button>
         </div>
         {shown.length === 0 ? <p className="muted">No matching records.</p> : (
-          <table>
+          <div className="table-wrap">
+          <table className="records-table">
             <thead>
               <tr>
                 <th>Person</th>
@@ -95,20 +96,20 @@ export function ControlRoom() {
                 const st = STATUS_META[r.status] ?? { label: r.status, tone: "warn" as const };
                 return (
                   <tr key={`${r.cluster_id}/${r.person_id}`}>
-                    <td>
+                    <td data-label="Person">
                       <strong>{r.name}</strong>{r.age != null ? ` (${r.age})` : ""}{r.gender ? ` · ${r.gender}` : ""}
                       <br /><small className="muted">{[r.district, r.marks].filter(Boolean).join(" · ") || "—"}</small>
                     </td>
-                    <td><Badge tone={st.tone}>{st.label}</Badge></td>
-                    <td>
+                    <td data-label="Status"><Badge tone={st.tone}>{st.label}</Badge></td>
+                    <td data-label="Ticket & Desk">
                       <strong>{r.cluster_id}</strong><br />
                       <small className="muted">{r.desk_id}</small>
                     </td>
-                    <td>
+                    <td data-label="Family Contact">
                       {r.anchor_contact || "—"}
                       {r.anchor_linked && <><br /><small className="muted">Telegram linked</small></>}
                     </td>
-                    <td>
+                    <td data-label="Volunteers">
                       <small>Reported: {r.created_by || "—"}</small>
                       {(r.found_by || r.found_at_desk) && (
                         <><br /><small>Found: {r.found_by || "—"} ({r.found_at_desk || r.desk_id})</small></>
@@ -119,6 +120,7 @@ export function ControlRoom() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
     </>

@@ -114,7 +114,7 @@ export function FoundIntake() {
           <div className="grid">
             <label>Name they said<input value={name} onChange={(e) => setName(e.target.value)} /></label>
             <label>Approx. age<input value={age} inputMode="numeric" onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))} /></label>
-            <label>District (typed)<input list="districts-f" value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
+            <label className="full">District (typed)<input list="districts-f" value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
           </div>
           <label>Marks / clothes<input value={marks} onChange={(e) => setMarks(e.target.value)} /></label>
           <p className="muted">If they can't speak or the voice note fails, the typed details still go to matching.</p>
