@@ -6,7 +6,7 @@
  * engine and nothing here leaves the browser.
  */
 import type { User } from "./auth";
-import { HOTSPOTS, ZONES, placeName, zoneOf } from "./zones";
+import { GATES, HOTSPOTS, ZONES, distanceM, placeName, zoneOf } from "./zones";
 
 type Node = { person_id: string; name: string; age: number | null; gender?: string; marks: string; district: string; status: string; qr_token?: string; consent?: boolean; photo?: boolean;
   last_seen_zone?: string; share_photo?: boolean };
@@ -26,6 +26,7 @@ type Db = {
   counts: { reported: number; matched: number; reunited: number };
   duty?: Record<string, { location: string; zone: string; until: number; role: string }>;
   alerts?: Record<string, SAlert>;
+  gates?: Record<string, { status: string; note: string; updated_at: number }>;
 };
 
 const KEY = "pm-mock-db";
@@ -172,6 +173,51 @@ function canSee(db: Db, u: User, a: SAlert) {
   return ["field", "desk"].includes(u.role) && !!d && d.until > now() && isOpen(db, a) && (a.zones.includes(d.zone) || a.zones.includes("ALL"));
 }
 const alertById = (db: Db, id: string) => { const a = db.alerts?.[id]; if (!a) throw new E(404, "no such search alert"); return a; };
+
+// ---------------------------------------------------------------- exit gates (same rules as shared/exits.py)
+
+const gateStatus = (db: Db, g: string) => db.gates?.[g]?.status ?? "open";
+function nearestOpen(db: Db, z: { lat: number; lng: number }, exclude: string, avoidCrowded: boolean) {
+  const ok = Object.entries(GATES).filter(([g]) => g !== exclude && gateStatus(db, g) !== "closed" && !(avoidCrowded && gateStatus(db, g) === "crowded"))
+    .map(([g, p]) => ({ g, d: distanceM(z, p) })).sort((a, b) => a.d - b.d)[0];
+  return ok ? { gate: ok.g, walk_min: Math.max(1, Math.round((ok.d * 1.3) / 50)), status: gateStatus(db, ok.g), estimated: true } : null;
+}
+function recommendExit(db: Db, zid: string) {
+  const z = ZONES[zid];
+  if (gateStatus(db, z.exit) !== "closed") {
+    const out: Record<string, unknown> = { gate: z.exit, walk_min: z.exit_walk_min, hint: z.exit_hint, status: gateStatus(db, z.exit), assigned: true };
+    if (out.status === "crowded") { const alt = nearestOpen(db, z, z.exit, true); if (alt) out.alternative = alt; }
+    return out;
+  }
+  const alt = nearestOpen(db, z, z.exit, false);
+  if (!alt) return { gate: null, status: "closed", assigned: false, hint: "All exits are closed right now. Stay where you are and follow the loudspeaker announcements." };
+  return { ...alt, assigned: false, hint: `${GATES[z.exit].name} is closed. Walk to ${GATES[alt.gate].name} instead.` };
+}
+const gateView = (db: Db) => Object.fromEntries(Object.keys(GATES).map((g) => [g, { status: gateStatus(db, g), note: db.gates?.[g]?.note ?? "", updated_at: db.gates?.[g]?.updated_at ?? null }]));
+
+const exitRoutes: [RegExp, string, (db: Db, u: User | null, b: any, m: RegExpMatchArray) => unknown][] = [
+  [/^\/public\/exits$/, "GET", (db) => ({
+    gates: Object.fromEntries(Object.entries(GATES).map(([g, p]) => [g, { ...p, ...gateView(db)[g] }])),
+    zones: Object.fromEntries(Object.entries(ZONES).map(([z, v]) => [z, { name: v.name, lat: v.lat, lng: v.lng, exit: recommendExit(db, z) }])),
+  })],
+  [/^\/map$/, "GET", (db, u) => {
+    const me = need(u, ["field", "desk", "admin"]); tickAll(db);
+    const on = duties(db).map(([, d]) => d.location);
+    const places = [...Object.keys(ZONES), ...Object.keys(HOTSPOTS)].map((id) => ({ id, on_duty: on.filter((l) => l === id).length }));
+    const searching: Record<string, number> = {};
+    for (const a of Object.values(db.alerts ?? {})) if (isOpen(db, a)) for (const z of a.zones) searching[z] = (searching[z] ?? 0) + 1;
+    const d = db.duty?.[me.sub];
+    return { places, searching_zones: searching, gates: gateView(db), my_location: d && d.until > now() ? d.location : null };
+  }],
+  [/^\/gates\/([^/]+)$/, "POST", (db, u, b, m) => {
+    const me = need(u, ["admin"]);
+    if (!GATES[m[1]]) throw new E(404, "not found");
+    if (!["open", "crowded", "closed"].includes(b.status)) throw new E(400, "status must be open, crowded or closed");
+    (db.gates ??= {})[m[1]] = { status: b.status, note: String(b.note ?? "").slice(0, 120), updated_at: now() };
+    log(db, me.sub, "SetGateStatus", m[1]);
+    return { gate_id: m[1], status: b.status };
+  }],
+];
 
 const searchRoutes: [RegExp, string, (db: Db, u: User | null, b: any, m: RegExpMatchArray) => unknown][] = [
   [/^\/duty$/, "GET", (db, u) => { const me = need(u, ["field", "desk", "admin"]); const d = db.duty?.[me.sub];
@@ -486,7 +532,7 @@ export function mockOutbox(token: string, since: number) {
 export async function mockApi<T>(method: string, path: string, body: unknown, user: User | null): Promise<T> {
   await new Promise((r) => setTimeout(r, 150));
   const db = load();
-  for (const [re, m, fn] of [...searchRoutes, ...routes]) {
+  for (const [re, m, fn] of [...exitRoutes, ...searchRoutes, ...routes]) {
     const hit = path.match(re);
     if (hit && m === method) {
       try {

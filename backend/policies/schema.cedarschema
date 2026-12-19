@@ -86,8 +86,11 @@ entity SearchJob {
 };
 
 entity DutyRoster;
+entity GateBoard;
 
 action CheckIn, ViewCoverage appliesTo { principal: Volunteer, resource: DutyRoster };
+action ViewMap appliesTo { principal: Volunteer, resource: DutyRoster };
+action SetGateStatus appliesTo { principal: Volunteer, resource: GateBoard };
 action ViewSearchAlert, JoinSearch, ViewSearchStatus appliesTo { principal: Volunteer, resource: SearchAlert };
 action ViewSearchPhoto appliesTo {
   principal: Volunteer,
