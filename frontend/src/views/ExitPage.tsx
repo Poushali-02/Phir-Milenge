@@ -8,7 +8,7 @@ import { GATES, ZONES, nearestZone } from "../zones";
 
 type Exit = { gate: string | null; walk_min?: number; hint: string; status: GateStatus; assigned: boolean; estimated?: boolean;
   alternative?: { gate: string; walk_min: number; status: GateStatus } };
-type Exits = { gates: Record<string, { name: string; status: GateStatus; note: string }>; zones: Record<string, { name: string; exit: Exit | null }> };
+type Exits = { updates_channel?: string | null; gates: Record<string, { name: string; status: GateStatus; note: string }>; zones: Record<string, { name: string; exit: Exit | null }> };
 
 const CACHE = "pm-exits";
 const FAR_M = 2500;
@@ -56,7 +56,7 @@ export function ExitPage() {
       {stale && <p className="error">{data ? "No network: showing the last gate information saved on this phone." : "No network and nothing saved yet. Ask a volunteer or follow the loudspeaker announcements."}</p>}
 
       <button className="big ok" onClick={locate}>📍 Use my location</button>
-      <p className="muted">Your location stays on this phone. It is not sent or saved.</p>
+      <p className="muted">Your location stays on this phone. It is not sent or saved. On the map, 📍 shows where you are as you walk.</p>
       {msg && <p>{msg}</p>}
 
       <h2>Or pick the tower you are near</h2>
@@ -78,6 +78,9 @@ export function ExitPage() {
       )}
       {data && <MelaMap height={340} layers={{ gates: Object.fromEntries(Object.entries(data.gates).map(([g, v]) => [g, v.status])), highlightZone: zone, highlightGate: exit?.gate ?? null }} />}
       <MapLegend />
+      {data?.updates_channel && (
+        <p><a href={`https://t.me/${data.updates_channel.slice(1)}`} target="_blank" rel="noreferrer">🔔 Live gate updates on Telegram: {data.updates_channel}</a></p>
+      )}
       <ErrorBox error={null} />
       <p className="muted">Lost someone? Go to the nearest help desk (green lifebuoy on the map) or tell any volunteer.</p>
     </main>

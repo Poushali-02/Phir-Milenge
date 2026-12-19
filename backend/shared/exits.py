@@ -12,6 +12,7 @@ Items: GATE#<id> / META   status (open | crowded | closed), note, updated_at, by
 from __future__ import annotations
 
 import math
+import os
 
 from boto3.dynamodb.conditions import Key
 
@@ -92,6 +93,36 @@ def exit_text(zone_id: str, statuses: dict[str, str]) -> str:
     return "\n".join(x for x in lines if x)
 
 
+def updates_channel() -> str | None:
+    """Public channel name ("@Name") pilgrims can join, if one is configured."""
+    c = os.environ.get("GATE_CHANNEL_ID", "").strip()
+    return c if c.startswith("@") else None
+
+
+def gate_change_text(gate_id: str, statuses: dict[str, str], note: str = "") -> str:
+    """Post for the public gate-updates channel. Gates and towers only: no people."""
+    lay = layout()
+    g = lambda gid: lay["gates"][gid]["name"]  # noqa: E731
+    st = statuses.get(gate_id, "open")
+    head = {"open": f"✅ {g(gate_id)} is OPEN again.", "crowded": f"⚠️ {g(gate_id)} is CROWDED.",
+            "closed": f"⛔ {g(gate_id)} is CLOSED."}[st]
+    lines = [head] + ([f"Control room: {note}"] if note else [])
+    for zid, z in lay["zones"].items():
+        if z.get("exit") != gate_id:
+            continue
+        r = recommend(zid, statuses)
+        if st == "open":
+            lines.append(f"{z['name']} → {g(gate_id)}, {r['walk_min']} min.")
+        elif not r or not r.get("gate"):
+            lines.append(f"{z['name']}: all exits closed. Stay where you are and follow the announcements.")
+        elif st == "closed":
+            lines.append(f"{z['name']} → use {g(r['gate'])} (about {r['walk_min']} min).")
+        elif r.get("alternative"):
+            lines.append(f"{z['name']}: or {g(r['alternative']['gate'])}, about {r['alternative']['walk_min']} min.")
+    lines.append("Send /map to the bot for your tower.")
+    return "\n".join(lines)
+
+
 class Gates:
     def __init__(self, repo: db.Repo):
         self.t = repo.table
@@ -112,8 +143,9 @@ class Gates:
         item = {"PK": f"GATE#{gate_id}", "SK": "META", "type": "GATE", "gate_id": gate_id, "status": status,
                 "note": str(note or "")[:120], "updated_at": db.now(), "by": by,
                 "gsi1pk": "GATES", "gsi1sk": gate_id}
-        self.t.put_item(Item=item)
-        return {"gate_id": gate_id, "status": status, "note": item["note"], "updated_at": item["updated_at"]}
+        old = self.t.put_item(Item=item, ReturnValues="ALL_OLD").get("Attributes") or {}
+        return {"gate_id": gate_id, "status": status, "note": item["note"], "updated_at": item["updated_at"],
+                "changed": old.get("status", "open") != status}
 
     def flat(self) -> dict[str, str]:
         return {g: v["status"] for g, v in self.statuses().items()}
@@ -126,6 +158,7 @@ class Gates:
         return {
             "gates": {gid: {**g, **st[gid]} for gid, g in lay.get("gates", {}).items()},
             "desks": lay.get("desks", {}),
+            "updates_channel": updates_channel(),
             "zones": {zid: {"name": z["name"], "lat": z.get("lat"), "lng": z.get("lng"), "exit": recommend(zid, flat)}
                       for zid, z in lay["zones"].items()},
         }

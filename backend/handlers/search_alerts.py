@@ -24,7 +24,7 @@ import os
 
 import boto3
 
-from shared import authz, db, exits, http, search
+from shared import authz, db, exits, http, notify, search
 from shared.audit import AuditLog
 
 repo = db.Repo()
@@ -99,6 +99,7 @@ def _alert_view(vol: http.Volunteer, a: dict) -> dict:
         "urgent": bool(a.get("urgent")), "level": a["level"], "searching": len(a["searchers"]),
         "me_searching": vol.id in a["searchers"],
         "has_photo": bool(a.get("photo_shared") and node.get("photo_key")),
+        "zone": a.get("zone"), "zones": a["zones"],
     }
 
 
@@ -230,6 +231,10 @@ def set_gate(event: dict):
     b = http.body(event)
     r = exits.Gates(repo).set(http.path(event, "gate_id"), str(b.get("status", "")), b.get("note", ""), vol.id)
     audit.append(vol.id, "SetGateStatus", r["gate_id"], {"status": r["status"]})
+    channel = os.environ.get("GATE_CHANNEL_ID", "")
+    r["posted"] = bool(channel and r["changed"])
+    if r["posted"]:
+        notify.send_text(channel, exits.gate_change_text(r["gate_id"], exits.Gates(repo).flat(), r["note"]))
     return 200, r
 
 

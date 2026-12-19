@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DoorOpen, LifeBuoy } from "lucide-react";
 import { Map, MapControls, MapMarker, MapRoute, MarkerContent, MarkerLabel, MarkerPopup, type MapRef } from "@/components/ui/map";
 import { config } from "../config";
@@ -29,7 +29,9 @@ class Fallback extends Component<{ children: ReactNode; fallback: ReactNode }, {
  * The mela map (mapcn on MapLibre). Places come from zones.json; layers add live data.
  * Falls back to the drawn map when offline, when WebGL is missing or the basemap fails.
  */
-export function MelaMap({ layers, height = 380 }: { layers: MapLayers; height?: number }) {
+export type PlaceExtra = (placeId: string) => ReactNode;
+
+export function MelaMap({ layers, height = 380, placeExtra }: { layers: MapLayers; height?: number; placeExtra?: PlaceExtra }) {
   const [simple, setSimple] = useState(!navigator.onLine);
   const [why, setWhy] = useState<string | null>(null);
   const drawn = <DrawnMap layers={layers} />;
@@ -42,15 +44,35 @@ export function MelaMap({ layers, height = 380 }: { layers: MapLayers; height?: 
       {why && <p className="muted">Map unavailable ({why}); showing the simple map.</p>}
       {simple ? drawn : (
         <Fallback fallback={drawn}>
-          <LiveMap layers={layers} height={height} onFail={(w) => { setWhy(w); setSimple(true); }} />
+          <LiveMap layers={layers} height={height} placeExtra={placeExtra} onFail={(w) => { setWhy(w); setSimple(true); }} />
         </Fallback>
       )}
     </div>
   );
 }
 
-function LiveMap({ layers, height, onFail }: { layers: MapLayers; height: number; onFail: (why: string) => void }) {
+/**
+ * "Where am I" dot. Position comes from this phone's GPS only after the person taps the locate
+ * button; it is drawn here and never sent anywhere. Keeps following while the map is open.
+ */
+function useMyDot() {
+  const [me, setMe] = useState<{ longitude: number; latitude: number } | null>(null);
+  const watch = useRef<number | null>(null);
+  const onLocate = useCallback((c: { longitude: number; latitude: number }) => {
+    setMe(c);
+    if (watch.current === null && navigator.geolocation) {
+      watch.current = navigator.geolocation.watchPosition(
+        (p) => setMe({ longitude: p.coords.longitude, latitude: p.coords.latitude }),
+        () => undefined, { enableHighAccuracy: true, maximumAge: 10000 });
+    }
+  }, []);
+  useEffect(() => () => { if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); }, []);
+  return { me, onLocate };
+}
+
+function LiveMap({ layers, height, onFail, placeExtra }: { layers: MapLayers; height: number; onFail: (why: string) => void; placeExtra?: PlaceExtra }) {
   const ref = useRef<MapRef>(null);
+  const { me, onLocate } = useMyDot();
   const aws = amazonStyle();
   const styles = useMemo(() => (aws ? { light: aws, dark: aws } : undefined), [aws]);
 
@@ -72,7 +94,18 @@ function LiveMap({ layers, height, onFail }: { layers: MapLayers; height: number
   return (
     <div className="map-box" style={{ height }}>
       <Map ref={ref} theme="light" styles={styles} bounds={BOUNDS} fitBoundsOptions={{ padding: 48 }} maxZoom={18}>
-        <MapControls position="bottom-right" showZoom showFullscreen />
+        <MapControls position="bottom-right" showZoom showFullscreen showLocate onLocate={onLocate} />
+        {me && (
+          <MapMarker longitude={me.longitude} latitude={me.latitude}>
+            <MarkerContent>
+              <div className="relative flex size-5 items-center justify-center">
+                <span className="absolute inline-flex size-5 animate-ping rounded-full bg-blue-500/50" />
+                <span className="relative size-3.5 rounded-full border-2 border-white bg-blue-600 shadow" />
+              </div>
+            </MarkerContent>
+            <MarkerPopup anchor="bottom"><p className="text-sm">You are here (shown on this phone only, not sent)</p></MarkerPopup>
+          </MapMarker>
+        )}
         {route && route[0] && route[1] && (
           <MapRoute id="exit-route" coordinates={[[route[0].lng, route[0].lat], [route[1].lng, route[1].lat]]}
             color="#111827" width={4} dashArray={[2, 1.5]} interactive={false} />
@@ -89,7 +122,7 @@ function LiveMap({ layers, height, onFail }: { layers: MapLayers; height: number
                 </div>
                 <MarkerLabel position="top" className="text-[11px] font-semibold">{st === "open" ? g.name : `${g.name} · ${STATUS_LABEL[st]}`}</MarkerLabel>
               </MarkerContent>
-              <MarkerPopup>
+              <MarkerPopup anchor="bottom">
                 <p className="font-semibold">{g.name}</p>
                 <p className="text-sm" style={{ color: GATE_COLOR[st] }}>{STATUS_LABEL[st]}</p>
               </MarkerPopup>
@@ -112,11 +145,12 @@ function LiveMap({ layers, height, onFail }: { layers: MapLayers; height: number
                   <MarkerLabel position="bottom" className={`text-[11px] font-semibold ${c === 0 ? "text-red-700" : ""}`}>{c} on duty</MarkerLabel>
                 )}
               </MarkerContent>
-              <MarkerPopup>
+              <MarkerPopup anchor="bottom">
                 <p className="font-semibold">{z.name}</p>
                 {c !== undefined && <p className="text-sm">{c} volunteer{c === 1 ? "" : "s"} checked in</p>}
                 {hot && <p className="text-sm text-red-700">Open search reaches this zone</p>}
                 <p className="text-sm text-stone-600">Exit: {GATES[z.exit]?.name}, ~{z.exit_walk_min} min</p>
+                {placeExtra?.(id)}
               </MarkerPopup>
             </MapMarker>
           );
@@ -131,9 +165,10 @@ function LiveMap({ layers, height, onFail }: { layers: MapLayers; height: number
                   <span className="-rotate-45 text-[10px] font-bold text-white">{c ?? ""}</span>
                 </div>
               </MarkerContent>
-              <MarkerPopup>
+              <MarkerPopup anchor="bottom">
                 <p className="font-semibold">{h.name}</p>
                 {c !== undefined && <p className={`text-sm ${c === 0 ? "text-red-700" : ""}`}>{c === 0 ? "Nobody here" : `${c} checked in`}</p>}
+                {placeExtra?.(id)}
               </MarkerPopup>
             </MapMarker>
           );
@@ -146,7 +181,7 @@ function LiveMap({ layers, height, onFail }: { layers: MapLayers; height: number
                 <LifeBuoy className="size-4" />
               </div>
             </MarkerContent>
-            <MarkerPopup>
+            <MarkerPopup anchor="bottom">
               <p className="font-semibold">{d.name}</p>
               <p className="text-sm">Lost someone or found someone? Come here.</p>
             </MarkerPopup>

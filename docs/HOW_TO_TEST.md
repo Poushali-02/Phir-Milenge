@@ -81,7 +81,10 @@ Once approved, AWS Step Functions starts the handover (`DemoMode="true"` = 5 min
 3. Back on `/exit` (refreshes every 30 s, or reload) → Tower 4 now says Gate 2 is closed, walk to Gate 3.
 4. Telegram: send `/map` to the bot from any account → tap **Tower 4** → same answer. Or share a location (📎 → Location): the bot replies with the nearest tower's gate.
 5. As a field volunteer, check in at *Bus stand* → **Map** shows 1 on duty there, ringed.
-6. Set Gate 2 back to **open** when done.
+6. If `GateChannelId` is set: steps 2 and 6 each post one message to the channel (no repeat if you tap the same status twice).
+7. As the field volunteer, tap **Tower 4** on the map → **Open alert** jumps to the search; **Check in here** on another tower moves your duty.
+8. On a phone, tap 📍 on the map: a blue dot shows where you are and follows you.
+9. Set Gate 2 back to **open** when done.
 
 ---
 

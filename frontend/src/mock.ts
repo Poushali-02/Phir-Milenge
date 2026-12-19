@@ -197,6 +197,7 @@ const gateView = (db: Db) => Object.fromEntries(Object.keys(GATES).map((g) => [g
 
 const exitRoutes: [RegExp, string, (db: Db, u: User | null, b: any, m: RegExpMatchArray) => unknown][] = [
   [/^\/public\/exits$/, "GET", (db) => ({
+    updates_channel: null, // live: the GateChannelId stack parameter, e.g. the team's own @channel
     gates: Object.fromEntries(Object.entries(GATES).map(([g, p]) => [g, { ...p, ...gateView(db)[g] }])),
     zones: Object.fromEntries(Object.entries(ZONES).map(([z, v]) => [z, { name: v.name, lat: v.lat, lng: v.lng, exit: recommendExit(db, z) }])),
   })],
@@ -241,7 +242,8 @@ const searchRoutes: [RegExp, string, (db: Db, u: User | null, b: any, m: RegExpM
     const alerts = vis.map((a) => { const n = node(db, [a.cluster_id, a.person_id]);
       return { alert_id: a.alert_id, description: a.description, name: n.name, age: n.age, marks: n.marks, district: n.district,
         last_seen: placeName(a.zone), minutes_ago: Math.floor((now() - a.last_seen_at) / 60), urgent: a.urgent, level: a.level,
-        searching: searching(a).length, me_searching: searching(a).includes(me.sub), has_photo: !!(n.share_photo && n.photo) }; });
+        searching: searching(a).length, me_searching: searching(a).includes(me.sub), has_photo: !!(n.share_photo && n.photo),
+        zone: a.zone, zones: a.zones }; });
     const jobs = vis.flatMap((a) => a.jobs.filter((j) => j.offered_to === me.sub && ["offered", "accepted"].includes(j.status)).map((j) => ({
       alert_id: a.alert_id, hotspot: j.hotspot, place: placeName(j.hotspot), status: j.status, description: a.description, urgent: a.urgent,
       seconds_left: j.status === "offered" ? Math.max(0, T.offer - (now() - (j.offered_at ?? 0))) : null })));

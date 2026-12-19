@@ -3,9 +3,11 @@ import { api } from "../api";
 import type { User } from "../auth";
 import { Card, ErrorBox, errMsg } from "../components/ui";
 import { MapLegend } from "../map/DrawnMap";
-import { MelaMap } from "../map/MelaMap";
+import { MelaMap, type PlaceExtra } from "../map/MelaMap";
 import { GATE_COLOR, type GateStatus } from "../map/types";
-import { GATES, placeName } from "../zones";
+import { GATES, placeName, zoneOf } from "../zones";
+
+type SAlert = { alert_id: string; name?: string; description: string; urgent: boolean; zone?: string; zones: string[]; me_searching: boolean };
 
 type MapData = {
   places: { id: string; on_duty: number }[];
@@ -15,12 +17,47 @@ type MapData = {
 };
 
 /** Staff map: where volunteers are checked in (counts, never GPS), open searches, gates, desks. */
-export function MapScreen({ user }: { user: User }) {
+export function MapScreen({ user, go }: { user: User; go: (p: string) => void }) {
   const [data, setData] = useState<MapData | null>(null);
+  const [alerts, setAlerts] = useState<SAlert[]>([]);
   const [err, setErr] = useState<string | null>(null);
+  const field = user.role === "field" || user.role === "desk";
   const load = useCallback(async () => {
-    try { setData(await api<MapData>("GET", "/map")); setErr(null); } catch (e) { setErr(errMsg(e)); }
-  }, []);
+    try {
+      setData(await api<MapData>("GET", "/map"));
+      // Alerts this volunteer may see (Cedar: only those reaching their duty zone).
+      if (field) setAlerts((await api<{ alerts: SAlert[] }>("GET", "/search")).alerts);
+      setErr(null);
+    } catch (e) { setErr(errMsg(e)); }
+  }, [field]);
+
+  const checkIn = useCallback(async (place: string) => {
+    try { await api("POST", "/duty", { location: place }); await load(); } catch (e) { setErr(errMsg(e)); }
+  }, [load]);
+
+  const placeExtra = useCallback<PlaceExtra>((place) => {
+    const zone = zoneOf(place);
+    const here = alerts.filter((a) => a.zones.includes("ALL") || (zone && a.zones.includes(zone)));
+    const n = zone ? data?.searching_zones[zone] ?? 0 : 0;
+    const hidden = Math.max(0, n - here.length);
+    if (!field) return n ? <p className="pop-alert">{n} open search{n === 1 ? "" : "es"} reach this zone. Details on Search status.</p> : null;
+    return (
+      <div className="pop-actions">
+        {here.map((a) => (
+          <div key={a.alert_id}>
+            <p className="pop-alert"><strong>{a.name || a.description}</strong>{a.urgent ? " · urgent" : ""}{a.zone === zone ? " · last seen here" : ""}</p>
+            <button onClick={() => { sessionStorage.setItem("pm-focus-alert", a.alert_id); go("/search"); }}>
+              {a.me_searching ? "Open (you're searching)" : "Open alert"}
+            </button>
+          </div>
+        ))}
+        {hidden > 0 && <p className="pop-alert">{hidden} more search{hidden === 1 ? "" : "es"} here. Check in here to see {hidden === 1 ? "it" : "them"}.</p>}
+        {data?.my_location === place
+          ? <p className="pop-alert">You are checked in here.</p>
+          : <button className="ok" onClick={() => checkIn(place)}>Check in here</button>}
+      </div>
+    );
+  }, [alerts, data, field, go, checkIn]);
   useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const layers = useMemo(() => data && ({
@@ -37,10 +74,11 @@ export function MapScreen({ user }: { user: User }) {
       <ErrorBox error={err} />
       {data && layers ? (
         <>
-          <MelaMap layers={layers} />
+          <MelaMap layers={layers} placeExtra={placeExtra} height={480} />
           <MapLegend counts />
           <p className="muted">
-            {data.my_location ? `You: ${placeName(data.my_location)}. ` : "Check in on Active searches to mark where you are. "}
+            {data.my_location ? `You: ${placeName(data.my_location)}. ` : field ? "Tap a tower or hotspot to check in there. " : ""}
+            Tap a place for searches and check-in. 📍 button shows where you are (on this phone only). 
             Numbers are volunteers checked in at each place; {empty} places have nobody. Refreshes every 15 s.
           </p>
           <GateBoard gates={data.gates} admin={user.role === "admin"} onDone={load} />

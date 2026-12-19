@@ -52,6 +52,8 @@ def _exit_menu(chat_id: int | str) -> None:
     rows = [[{"text": z["name"], "callback_data": f"exit:{zid}"} for zid, z in zones[i:i + 3]] for i in range(0, len(zones), 3)]
     if FRONTEND_URL.startswith("https://"):
         rows.insert(0, [{"text": "🗺 Open the exit map", "url": f"{FRONTEND_URL}/exit"}])
+    if exits.updates_channel():
+        rows.append([{"text": "🔔 Live gate updates", "url": f"https://t.me/{exits.updates_channel()[1:]}"}])
     notify.send_text(chat_id, "Which tower are you near? (The number is painted on the loudspeaker pole.)\n"
                               "Or send your location (📎 → Location): it is used once to find the nearest tower "
                               "and is not saved.", rows)

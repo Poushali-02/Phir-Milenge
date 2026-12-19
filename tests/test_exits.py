@@ -123,3 +123,29 @@ def test_telegram_map_command_tower_button_and_location(env, monkeypatch):  # no
     assert "outside the mela area" in sent[-1][1]
     items = m["search_alerts"].repo.table.scan()["Items"]
     assert not any("22.57" in json.dumps(i, default=str) or "21.6383" in json.dumps(i, default=str) for i in items)  # never stored
+
+
+def test_gate_change_posts_to_public_channel_once(env, monkeypatch):  # noqa: F811
+    m, fake, sent, clock = env
+    s = m["search_alerts"]
+    g2 = {"gate_id": "G2"}
+    code, r = call(s, "POST /gates/{gate_id}", ADMIN, {"status": "closed"}, g2)
+    assert code == 200 and r["posted"] is False and not [c for c, _ in sent if c == "@PhirGates"]  # no channel set
+
+    monkeypatch.setenv("GATE_CHANNEL_ID", "@PhirGates")
+    code, r = call(s, "POST /gates/{gate_id}", ADMIN, {"status": "closed"}, g2)
+    assert r["changed"] is False and r["posted"] is False          # same status again: no repeat post
+    call(s, "POST /gates/{gate_id}", ADMIN, {"status": "open"}, g2)
+    call(s, "POST /gates/{gate_id}", ADMIN, {"status": "closed", "note": "bus road jammed"}, g2)
+    posts = [t for c, t in sent if c == "@PhirGates"]
+    assert len(posts) == 2
+    assert posts[0].startswith("✅ Gate 2 (bus road) is OPEN again.")
+    assert posts[1].startswith("⛔ Gate 2 (bus road) is CLOSED.\nControl room: bus road jammed")
+    assert "Tower 3 → use Gate 1" in posts[1] and "Tower 4 → use Gate 3" in posts[1]
+    assert "fiona" not in "".join(posts).lower()
+
+    call(s, "POST /gates/{gate_id}", ADMIN, {"status": "crowded"}, {"gate_id": "G3"})
+    assert sent[-1][1].startswith("⚠️ Gate 3 (east) is CROWDED.") and "Tower 5: or Gate" in sent[-1][1]
+    pub = importlib.reload(importlib.import_module("handlers.public_api"))
+    body = json.loads(pub.handler({"routeKey": "GET /public/exits", "pathParameters": {}}, None)["body"])
+    assert body["updates_channel"] == "@PhirGates"

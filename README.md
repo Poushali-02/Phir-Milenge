@@ -104,9 +104,20 @@ poles to the bus stand"). The river, one-way routes and crowd control decide the
 - **Telegram `/map`** (anyone, also `/exit`, `/start`): tower buttons, a button that opens
   `/exit`, or share a location in a private chat. The location is used once to pick the
   tower and is not stored or logged.
+- **Live gate updates channel** (optional, `GateChannelId`): every gate change is posted to a
+  public Telegram channel ("⛔ Gate 2 closed. Tower 3 → use Gate 1…"). Anyone can join it; the
+  bot stores nothing about who reads it. `/exit` and the bot's `/map` menu link to it. Posts
+  only when the status actually changes.
 - **Staff `/map`**: how many volunteers are checked in at each zone and hotspot (from duty
   check-in, never GPS), which zones an open search reaches (counts only, no names), gates
-  and help desks.
+  and help desks. Tap a tower or hotspot: **Open alert** for searches you can see there
+  (jumps to the alert on Active searches), and **Check in here** to move your duty there.
+- **📍 locate button** on both maps: a blue dot for where you are, following you as you walk.
+  It uses the phone's GPS only after the button is tapped, and the position stays on the
+  phone. Nothing is sent or stored.
+
+The `/exit` page and staff map check for changes every 30 s and 15 s while open. The bot
+replies only when asked; push news goes through the channel.
 
 The map is [mapcn](https://mapcn.dev) (MIT, MapLibre GL) in
 `frontend/src/components/ui/map.tsx`. The basemap is CARTO's free tiles by default

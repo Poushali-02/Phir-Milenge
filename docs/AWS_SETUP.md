@@ -162,6 +162,11 @@ the map on Amazon Location instead of CARTO's free tiles; it creates an
 and put it in Amplify as `VITE_MAP_API_KEY`. Pricing (ap-south-1, AWS price list): $0.04 per
 1,000 map tiles; new accounts get 500,000 tiles a month free for the first 3 months.
 
+`GateChannelId` is optional (default empty). For live gate news, create a **public** Telegram
+channel (for example `@YourMelaGates`), add the bot as an admin that can post, and pass
+`GateChannelId="@YourMelaGates"`. Every gate change from the control room is then posted
+there, and `/exit` plus the bot's `/map` menu show a "Live gate updates" link.
+
 `ZoneChatIds` is optional (default `{}`): one Telegram group per zone in
 `backend/data/zones.json`, for volunteers who have the app closed. Leave it out and alerts
 still show in the app. Before a real pilot, replace the demo zones and hotspots in
