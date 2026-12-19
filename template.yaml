@@ -54,6 +54,10 @@ Parameters:
   ControlRoomChatId:
     Type: String
     Default: ""
+  GateChannelId:
+    Type: String
+    Default: ""
+    Description: 'Public Telegram channel for gate updates, e.g. "@PhirMilengeGates" (add the bot as admin). Empty = no posts.'
   ZoneChatIds:
     Type: String
     Default: "{}"
@@ -102,6 +106,7 @@ Globals:
         DESK_CHAT_IDS: !Ref DeskChatIds
         CONTROL_ROOM_CHAT_ID: !Ref ControlRoomChatId
         ZONE_CHAT_IDS: !Ref ZoneChatIds
+        GATE_CHANNEL_ID: !Ref GateChannelId
         WS_CALLBACK_URL: !Sub "https://${WsApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
         POWERTOOLS_SERVICE_NAME: phir-milenge
         CEDAR_POLICY_DIR: /var/task/policies
@@ -585,6 +590,7 @@ Resources:
         Coverage: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /coverage } }
         Map: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /map } }
         Gate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/gates/{gate_id}" } }
+        Checkpoint: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/checkpoints/{checkpoint_id}" } }
 
   SearchTickFunction:
     Type: AWS::Serverless::Function

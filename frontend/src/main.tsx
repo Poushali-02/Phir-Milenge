@@ -26,7 +26,7 @@ const SCREENS: Screen[] = [
   { path: "/queue", label: "Verify", roles: ["desk"], render: (u) => <Queue user={u} /> },
   { path: "/search", label: "Active searches", roles: ["field", "desk"], render: (_, go) => <Search go={go} /> },
   { path: "/control", label: "Search status", roles: ["desk", "admin"], render: (u) => <Control user={u} /> },
-  { path: "/map", label: "Map", roles: ["field", "desk", "admin"], render: (u) => <MapScreen user={u} /> },
+  { path: "/map", label: "Map", roles: ["field", "desk", "admin"], render: (u, go) => <MapScreen user={u} go={go} /> },
   { path: "/scan", label: "Scan band", roles: ["field", "desk"], render: (_, go) => <QrScanner go={go} /> },
   { path: "/found", label: "Found person", roles: ["field", "desk"], render: () => <FoundIntake /> },
   { path: "/ishaara", label: "Ishaara", roles: ["field", "desk"], render: () => <Ishaara /> },

@@ -76,12 +76,16 @@ Once approved, AWS Step Functions starts the handover (`DemoMode="true"` = 5 min
 6. Leave a second alert with nobody searching: after about 1 min it widens to Towers 3 and 5, then to every zone and the control-room group.
 
 ### 7. Map and exit gates (needs this branch deployed)
-1. Open `/exit` on a phone with no login → tap **Tower 4** → "Go to Gate 2 (bus road), 11 min walk".
+1. Open `/exit` on a phone with no login → tap **Tower 4** → "Go to Gate 2 (bus road), 19 min walk", "Via: Bus road crossing", and a blue route on the map. **Open in Google Maps** opens walking directions to the gate.
 2. Sign in as the **admin** → **Map** → under **Exit gates** tap **closed** for Gate 2.
 3. Back on `/exit` (refreshes every 30 s, or reload) → Tower 4 now says Gate 2 is closed, walk to Gate 3.
-4. Telegram: send `/map` to the bot from any account → tap **Tower 4** → same answer. Or share a location (📎 → Location): the bot replies with the nearest tower's gate.
+4. Telegram: send `/map` to the bot from any account → tap **Tower 4** → same answer, then a map pin for the gate. Or share a location (📎 → Location): the bot replies with the nearest tower's gate.
 5. As a field volunteer, check in at *Bus stand* → **Map** shows 1 on duty there, ringed.
-6. Set Gate 2 back to **open** when done.
+6. If `GateChannelId` is set: steps 2 and 6 each post one message to the channel (no repeat if you tap the same status twice).
+7. As the field volunteer, tap **Tower 4** on the map → **Open alert** jumps to the search; **Check in here** on another tower moves your duty.
+8. On a phone, tap 📍 on the map: a blue dot shows where you are and follows you.
+9. As the admin, under **Crossings** tap **blocked** for *Bus road crossing*. On `/exit`, Tower 4 now says 31 min with "🚧 Bus road crossing is blocked, so this route goes round it", and the blue line goes round the red marker. Tower 1 is unchanged (22 min).
+10. Set Gate 2 back to **open** and the crossing back to **open** when done.
 
 ---
 

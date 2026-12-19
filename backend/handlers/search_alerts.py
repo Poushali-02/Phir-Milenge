@@ -24,7 +24,7 @@ import os
 
 import boto3
 
-from shared import authz, db, exits, http, search
+from shared import authz, db, exits, http, notify, search
 from shared.audit import AuditLog
 
 repo = db.Repo()
@@ -99,6 +99,7 @@ def _alert_view(vol: http.Volunteer, a: dict) -> dict:
         "urgent": bool(a.get("urgent")), "level": a["level"], "searching": len(a["searchers"]),
         "me_searching": vol.id in a["searchers"],
         "has_photo": bool(a.get("photo_shared") and node.get("photo_key")),
+        "zone": a.get("zone"), "zones": a["zones"],
     }
 
 
@@ -219,8 +220,10 @@ def staff_map(event: dict):
             for z in a["zones"]:
                 searching[z] = searching.get(z, 0) + 1
     d = svc.get_duty(vol.id)
+    gates = exits.Gates(repo)
     return 200, {"places": svc.coverage(), "searching_zones": searching,
-                 "gates": exits.Gates(repo).statuses(), "my_location": d["location"] if d else None}
+                 "gates": gates.statuses(), "checkpoints": gates.checkpoint_statuses(),
+                 "my_location": d["location"] if d else None}
 
 
 def set_gate(event: dict):
@@ -230,6 +233,27 @@ def set_gate(event: dict):
     b = http.body(event)
     r = exits.Gates(repo).set(http.path(event, "gate_id"), str(b.get("status", "")), b.get("note", ""), vol.id)
     audit.append(vol.id, "SetGateStatus", r["gate_id"], {"status": r["status"]})
+    channel = os.environ.get("GATE_CHANNEL_ID", "")
+    r["posted"] = bool(channel and r["changed"])
+    if r["posted"]:
+        g = exits.Gates(repo)
+        notify.send_text(channel, exits.gate_change_text(r["gate_id"], g.flat(), r["note"], g.blocked()))
+    return 200, r
+
+
+def set_checkpoint(event: dict):
+    """Control room blocks or reopens a crossing; routes go round it. Same Cedar right as gates."""
+    vol = http.volunteer(event)
+    http.require(authz.authorize(vol.principal, "SetGateStatus", authz.uid("GateBoard", "global"),
+                                 vol.entities() + [authz.singleton("GateBoard")]), "change checkpoint status")
+    b = http.body(event)
+    g = exits.Gates(repo)
+    r = g.set_checkpoint(http.path(event, "checkpoint_id"), str(b.get("status", "")), b.get("note", ""), vol.id)
+    audit.append(vol.id, "SetCheckpointStatus", r["checkpoint_id"], {"status": r["status"]})
+    channel = os.environ.get("GATE_CHANNEL_ID", "")
+    r["posted"] = bool(channel and r["changed"])
+    if r["posted"]:
+        notify.send_text(channel, exits.checkpoint_change_text(r["checkpoint_id"], g.flat(), g.blocked(), r["note"]))
     return 200, r
 
 
@@ -246,6 +270,7 @@ ROUTES = {
     "GET /alerts/desk": desk_alerts,
     "GET /coverage": coverage,
     "GET /map": staff_map,
+    "POST /checkpoints/{checkpoint_id}": set_checkpoint,
     "POST /gates/{gate_id}": set_gate,
 }
 

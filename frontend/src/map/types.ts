@@ -8,6 +8,8 @@ export type MapLayers = {
   me?: string | null;                       // my check-in place
   highlightZone?: string | null;            // exit page: "you are here"
   highlightGate?: string | null;            // exit page: "go here"
+  route?: [number, number][] | null;        // walking route to draw, [lng, lat] points
+  checkpoints?: Record<string, "open" | "blocked">;
   showHotspots?: boolean;
   showDesks?: boolean;
 };

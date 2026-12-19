@@ -81,11 +81,15 @@ td.bad, strong.bad { color: var(--bad); }
 .drawn-map .small { font-size: 9px; fill: #b3261e; font-weight: 700; }
 .drawn-map .cnt { font-size: 9px; fill: #333; } .drawn-map .cnt.bad { fill: #b3261e; font-weight: 700; }
 .drawn-map .badge-search { font-size: 10px; font-weight: 700; fill: #b3261e; }
-.drawn-map .route { stroke: #111; stroke-width: 2.5; stroke-dasharray: 6 4; }
+.drawn-map .route { stroke: #1d4ed8; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
 .map-box { position: relative; width: 100%; border-radius: 10px; overflow: hidden; margin: 8px 0; border: 1px solid var(--line); }
 .map-box > div { height: 100%; }
 /* Keep the app's big-button style off the map's own controls. */
-.map-box button { padding: 0; min-height: 0; width: auto; font-size: inherit; border-radius: inherit; }
+.map-box .maplibregl-ctrl button, .map-box [class*="rounded-md"] > button { padding: 0; min-height: 0; width: auto; font-size: inherit; border-radius: inherit; border: 0; }
+.pop-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.pop-actions button { padding: 6px 10px; font-size: .85rem; }
+.pop-alert { font-size: .85rem; margin: 6px 0 2px; }
+.focus-wrap > .card { outline: 3px solid #2b6cb0; outline-offset: 2px; }
 .map-switch { margin-top: 6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: #555; }
 .legend b { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
@@ -105,3 +109,5 @@ td.bad, strong.bad { color: var(--bad); }
 .mk-gate { color: #fff; border: none; border-radius: 3px; }
 .mk-hot { background: #1f4d80; color: #fff; border: none; border-radius: 3px; } .mk-hot.bad { background: #b3261e; }
 .mk-desk { border-color: #1d7a46; color: #1d7a46; border-radius: 2px; }
+.gmaps { display: inline-block; margin-top: 4px; font-weight: 600; }
+p.small { font-size: .8rem; margin-top: 2px; }

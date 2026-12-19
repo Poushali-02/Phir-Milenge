@@ -162,10 +162,20 @@ the map on Amazon Location instead of CARTO's free tiles; it creates an
 and put it in Amplify as `VITE_MAP_API_KEY`. Pricing (ap-south-1, AWS price list): $0.04 per
 1,000 map tiles; new accounts get 500,000 tiles a month free for the first 3 months.
 
+`GateChannelId` is optional (default empty). For live gate news, create a **public** Telegram
+channel (for example `@YourMelaGates`), add the bot as an admin that can post, and pass
+`GateChannelId="@YourMelaGates"`. Every gate or crossing change from the control room is then
+posted there, and `/exit` plus the bot's `/map` menu show a "Live gate updates" link.
+
+Crossings (checkpoints) need no setup: their state is stored in the same DynamoDB table
+(`CHECKPOINT#<id>`), and the route `POST /checkpoints/{checkpoint_id}` comes with the stack.
+The crossings themselves and the walkway network live in `backend/data/walkways.json`.
+
 `ZoneChatIds` is optional (default `{}`): one Telegram group per zone in
 `backend/data/zones.json`, for volunteers who have the app closed. Leave it out and alerts
 still show in the app. Before a real pilot, replace the demo zones and hotspots in
-`backend/data/zones.json` with the real towers and places, then run
+`backend/data/zones.json` (and the walkways in `backend/data/walkways.json`) with the real
+towers, places and lanes, then run
 `python scripts/sync_policies.py` (it copies the file to the frontend too).
 
 First deploy takes about 5 minutes. Afterwards:
