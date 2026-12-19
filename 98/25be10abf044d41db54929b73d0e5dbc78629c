@@ -1,0 +1,64 @@
+frontend/tsconfig.tsbuildinfo
+  s_6ba82a27ee1b14::t_d07e7f71c0f3b2 1
+mock/.vite/deps_temp_1ea0ba69/package.json
+  s_6ba82a27ee1b14::t_41346f053af884 1-3
+mock/.vite/deps_temp_6c7bbdef/package.json
+  s_6ba82a27ee1b14::t_7d38cdb4bc8c55 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "3.20.0",
+  "base_commit_sha": "9825be10abf044d41db54929b73d0e5dbc78629c",
+  "branch": "frontend",
+  "prompts": {
+    "s_6ba82a27ee1b14": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "1af8840c-119d-47b8-b377-8f949d98709d",
+        "model": "gemini-helium-high"
+      },
+      "human_author": "Shreya-231 <shreyaatmandal@gmail.com>",
+      "total_additions": 7,
+      "total_deletions": 1,
+      "accepted_lines": 7,
+      "overriden_lines": 0
+    }
+  },
+  "sessions": {
+    "s_6ba82a27ee1b14": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "1af8840c-119d-47b8-b377-8f949d98709d",
+        "model": "gemini-helium-high"
+      },
+      "human_author": "Shreya-231 <shreyaatmandal@gmail.com>",
+      "stats": {
+        "total_additions": 7,
+        "total_deletions": 1,
+        "accepted_lines": 7,
+        "overriden_lines": 0,
+        "files": {
+          "frontend/tsconfig.tsbuildinfo": {
+            "total_additions": 1,
+            "total_deletions": 1,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "mock/.vite/deps_temp_1ea0ba69/package.json": {
+            "total_additions": 3,
+            "total_deletions": 0,
+            "accepted_lines": 3,
+            "overriden_lines": 0
+          },
+          "mock/.vite/deps_temp_6c7bbdef/package.json": {
+            "total_additions": 3,
+            "total_deletions": 0,
+            "accepted_lines": 3,
+            "overriden_lines": 0
+          }
+        }
+      }
+    }
+  },
+  "integrity": {"v":1,"commit":"9825be10abf044d41db54929b73d0e5dbc78629c","tree":"b9acd344b081837837c15b3979892d3c19f1234b","files":{"frontend/tsconfig.tsbuildinfo":"cb1f8de5eced9b18cc3a633b3ffc321d1c49f81a","mock/.vite/deps_temp_1ea0ba69/package.json":"3dbc1ca591c0557e35b6004aeba250e6a70b56e3","mock/.vite/deps_temp_6c7bbdef/package.json":"3dbc1ca591c0557e35b6004aeba250e6a70b56e3"},"digest":"95de1b34d8f139f7b9aa18ba9f8c4c57bce2ad0ac6e5e731d9ba35d4ae3075f7"}
+}
