@@ -106,7 +106,8 @@ def submit(event: dict):
            "photo": _exists(_key(intake_id, "photo")), "voice": _exists(_key(intake_id, "voice")),
            "typed_district": node["district"], "name_heard": node["name"], "age": node["age"]}
     sqs.send_message(QueueUrl=QUEUE_URL, MessageBody=json.dumps(msg))
-    return 202, {"found_id": pid, "queued": True,
+    pair_id = _from_search_alert(vol, str(b.get("alert_id") or ""), (cid, pid)) if b.get("alert_id") else None
+    return 202, {"found_id": pid, "queued": True, "pair_id": pair_id,
                  "next": "Candidates will appear in the desk's verification queue."}
 
 
@@ -150,6 +151,33 @@ def _propose(desk_id: str, found: tuple[str, str], missing_cid: str, missing_pid
         f"At {desk_id} | Found volunteer: {found_by or 'system'}"
     )
     return pair["pair_id"]
+
+
+def _from_search_alert(vol: http.Volunteer, alert_id: str, found: tuple[str, str]) -> str | None:
+    """A searching volunteer tapped "Found them": propose that exact person to the desk.
+
+    Cedar must still let this volunteer see the alert (on duty in a zone it reached,
+    person still missing). The desk verifies as for any other pair.
+    """
+    from shared import search
+    svc = search.Search(repo)
+    a = svc.get_alert(alert_id)
+    if not a:
+        raise http.HttpError(404, "no such search alert")
+    duty = svc.get_duty(vol.id)
+    ok = authz.authorize(vol.principal, "ViewSearchAlert", authz.uid("SearchAlert", alert_id),
+                         vol.entities(duty["zone"] if duty else None) +
+                         [authz.search_alert(alert_id, a["desk_id"], a["zones"], svc.is_open(a),
+                                             a.get("photo_shared", False))]).allowed
+    if not ok:
+        raise http.HttpError(403, "not allowed: this alert is not in your zone or the person is no longer missing")
+    pair_id = _propose(vol.desk_id, found, a["cluster_id"], a["person_id"], "search_alert", 0.0)
+    if pair_id:
+        audit.append(vol.id, "SearchFoundPair", alert_id, {"pair": pair_id})
+        notify.family_update(repo, a["cluster_id"],
+                             "A volunteer may have found your family member. A desk is checking now; "
+                             "stay where you are.", kind="found")
+    return pair_id
 
 
 def _text_candidates(text: str, district: str, age) -> list[ishaara.Candidate]:

@@ -9,18 +9,21 @@ Routes
 """
 from __future__ import annotations
 
+import json
 import os
 import uuid
 
 import boto3
 
-from shared import authz, db, http, notify
+from shared import authz, db, http, notify, search
 from shared.audit import AuditLog
 
 repo = db.Repo()
 audit = AuditLog(repo.table)
 s3 = boto3.client("s3")
 rek = boto3.client("rekognition")
+sfn = boto3.client("stepfunctions")
+SEARCH_STATE_MACHINE_ARN = os.environ.get("SEARCH_STATE_MACHINE_ARN", "")
 
 BUCKET = os.environ.get("MEDIA_BUCKET", "")
 MISSING_COLLECTION = os.environ.get("MISSING_COLLECTION", "phir-milenge-missing")
@@ -39,7 +42,13 @@ def _member(d: dict) -> db.NewMember:
     if not str(d.get("name", "")).strip():
         raise ValueError("each member needs a name (or a description like 'elderly man, white shawl')")
     age = d.get("age")
+    zone = str(d.get("last_seen_zone") or "")
+    if zone and not search.zone_of(zone):
+        raise ValueError(f"unknown last_seen_zone {zone}")
+    ago = d.get("last_seen_minutes_ago")
+    seen_at = db.now() - int(ago) * 60 if ago not in (None, "") else None
     return db.NewMember(
+        last_seen_zone=zone, last_seen_at=seen_at, share_photo=bool(d.get("share_photo")),
         name=str(d["name"]).strip()[:80], age=int(age) if age not in (None, "") else None,
         marks=str(d.get("marks", ""))[:200], status=d.get("status", db.MISSING),
         with_band=bool(d.get("with_band")), district=str(d.get("district", ""))[:60],
@@ -61,6 +70,7 @@ def create(event: dict):
 
     res = repo.create_cluster(vol.desk_id, b.get("mode", "reactive"), anchor, members, vol.id)
     cid = res["cluster_id"]
+    alerts = _start_alerts(cid, res["nodes"], vol.desk_id)
 
     bind = uuid.uuid4().hex[:24]
     repo.table.put_item(Item={"PK": f"BIND#{bind}", "SK": "META", "cluster_id": cid,
@@ -77,9 +87,30 @@ def create(event: dict):
         "cluster_id": cid,
         "deduplicated": res["deduplicated"],
         "nodes": [{k: n.get(k) for k in ("person_id", "name", "status", "qr_token")} for n in res["nodes"]],
+        "search_alerts": alerts,
         "status_link": f"{FRONTEND_URL}/status/{res['status_link_token']}",
         "telegram_link": f"https://t.me/{BOT_USERNAME}?start={bind}" if BOT_USERNAME else None,
     }
+
+
+def _start_search(alert_id: str, name: str) -> None:
+    if SEARCH_STATE_MACHINE_ARN:
+        sfn.start_execution(stateMachineArn=SEARCH_STATE_MACHINE_ARN, name=name,
+                            input=json.dumps({"alert_id": alert_id}))
+
+
+def _start_alerts(cid: str, nodes: list[dict], desk_id: str) -> list[str]:
+    """Every member reported missing gets a search alert to volunteers on duty nearby."""
+    svc = search.Search(repo)
+    started = []
+    for n in nodes:
+        if n.get("status") != db.MISSING:
+            continue
+        a = svc.create_alert(cid, repo.get_node(cid, n["person_id"]), desk_id, _start_search)
+        if a:
+            audit.append("system", "StartSearchAlert", a["alert_id"], {"level": a["level"]})
+            started.append(a["alert_id"])
+    return started
 
 
 def read(event: dict):
@@ -105,6 +136,7 @@ def add_node(event: dict):
                  "change another desk's cluster")
     n = repo.add_node(cid, _member(http.body(event)))
     audit.append(vol.id, "AddNode", f"{cid}/{n['person_id']}")
+    _start_alerts(cid, [n], vol.desk_id)
     return 201, {k: n.get(k) for k in ("person_id", "name", "status", "qr_token")}
 
 

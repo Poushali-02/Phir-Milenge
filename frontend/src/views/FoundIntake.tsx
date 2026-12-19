@@ -12,15 +12,24 @@ type Url = { intake_id: string; upload_url: string; key: string };
  * Found person without a band. Order is enforced here AND on the server:
  * consent clip first; the server refuses photo/voice upload URLs until it exists.
  */
+type Prefill = { alert_id: string; prefill: { name?: string; age?: number | null; marks?: string; district?: string } };
+
+function takePrefill(): Prefill | null {
+  const raw = sessionStorage.getItem("pm-found-prefill");
+  sessionStorage.removeItem("pm-found-prefill");
+  return raw ? (JSON.parse(raw) as Prefill) : null;
+}
+
 export function FoundIntake() {
+  const [fromAlert] = useState(takePrefill);
   const [intake, setIntake] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [voice, setVoice] = useState<Recording | null>(null);
   const [recSecs, setRecSecs] = useState<number | null>(null);
-  const [age, setAge] = useState("");
-  const [marks, setMarks] = useState("");
-  const [name, setName] = useState("");
-  const [district, setDistrict] = useState("");
+  const [age, setAge] = useState(fromAlert?.prefill.age != null ? String(fromAlert.prefill.age) : "");
+  const [marks, setMarks] = useState(fromAlert?.prefill.marks ?? "");
+  const [name, setName] = useState(fromAlert?.prefill.name ?? "");
+  const [district, setDistrict] = useState(fromAlert?.prefill.district ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -62,10 +71,12 @@ export function FoundIntake() {
   async function submit() {
     setBusy(true); setErr(null);
     try {
-      const r = await api<{ found_id: string; next: string }>("POST", "/found", {
+      const r = await api<{ found_id: string; next: string; pair_id?: string | null }>("POST", "/found", {
         intake_id: intake, said_yes: true, approx_age: age ? Number(age) : null, marks, name_heard: name, typed_district: district,
+        ...(fromAlert ? { alert_id: fromAlert.alert_id } : {}),
       });
-      setDone(`${r.found_id} saved. ${r.next}`);
+      setDone(r.pair_id ? `${r.found_id} saved and sent to the desk as a possible match for the search alert. Bring them to the desk.`
+        : `${r.found_id} saved. ${r.next}`);
     } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
   }
 
@@ -80,6 +91,8 @@ export function FoundIntake() {
   return (
     <>
       <h1>Found intake <small>no band</small></h1>
+      {fromAlert && <Card tone="warn"><p>From search alert {fromAlert.alert_id}: details are filled in from the report. Check them against the person,
+        record their consent, then send. The desk still checks the match.</p></Card>}
       <Card title="1. Spoken consent" tone={intake ? "ok" : undefined}>
         {intake ? <p>✓ Consent recorded</p> : <ConsentRecorder subject="the person" onConsent={consent} />}
       </Card>

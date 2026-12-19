@@ -55,12 +55,11 @@ def desk(desk_id: str, camp_id: str) -> dict:
     return {"uid": uid("Desk", desk_id), "attrs": {"camp": ref("Camp", camp_id)}, "parents": []}
 
 
-def volunteer(vol_id: str, desk_id: str, role: str) -> dict:
-    return {
-        "uid": uid("Volunteer", vol_id),
-        "attrs": {"desk": ref("Desk", desk_id), "role": role},
-        "parents": [uid("Desk", desk_id)],
-    }
+def volunteer(vol_id: str, desk_id: str, role: str, duty_zone: str | None = None) -> dict:
+    attrs: dict[str, Any] = {"desk": ref("Desk", desk_id), "role": role}
+    if duty_zone:
+        attrs["duty_zone"] = duty_zone
+    return {"uid": uid("Volunteer", vol_id), "attrs": attrs, "parents": [uid("Desk", desk_id)]}
 
 
 def cluster(cluster_id: str, desk_id: str) -> dict:
@@ -83,6 +82,7 @@ def candidate_pair(
     found_node_id: str,
     status: str,
     approvers: list[str] | None = None,
+    restarters: list[str] | None = None,
 ) -> dict:
     attrs: dict[str, Any] = {
         "desk": ref("Desk", desk_id),
@@ -95,7 +95,26 @@ def candidate_pair(
         attrs["first_approver"] = ref("Volunteer", approvers[0])
     if len(approvers) >= 2:
         attrs["second_approver"] = ref("Volunteer", approvers[1])
+    restarters = restarters or []
+    if len(restarters) >= 1:
+        attrs["first_restarter"] = ref("Volunteer", restarters[0])
+    if len(restarters) >= 2:
+        attrs["second_restarter"] = ref("Volunteer", restarters[1])
     return {"uid": uid("CandidatePair", pair_id), "attrs": attrs, "parents": []}
+
+
+def search_alert(alert_id: str, desk_id: str, zones: list[str], open_: bool, photo_shared: bool) -> dict:
+    return {"uid": uid("SearchAlert", alert_id),
+            "attrs": {"desk": ref("Desk", desk_id), "zones": list(zones), "open": bool(open_),
+                      "photo_shared": bool(photo_shared)},
+            "parents": []}
+
+
+def search_job(job_id: str, alert_id: str, status: str, offered_to: str | None) -> dict:
+    attrs: dict[str, Any] = {"alert": ref("SearchAlert", alert_id), "status": status}
+    if offered_to:
+        attrs["offered_to"] = ref("Volunteer", offered_to)
+    return {"uid": uid("SearchJob", job_id), "attrs": attrs, "parents": []}
 
 
 def singleton(etype: str, eid: str = "global") -> dict:

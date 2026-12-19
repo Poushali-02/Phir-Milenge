@@ -1,5 +1,5 @@
 {
-  "Comment": "Phir Milenge handover: code to family, wait for desk confirmation, remind, escalate. Timeouts come from the DemoMode parameter (30 s demo / 1800 s production). Every Lambda retry is capped.",
+  "Comment": "Phir Milenge handover: code to family, wait for desk confirmation, remind, escalate. Timeouts come from the DemoMode parameter (300 s demo / 1800 s production). Every Lambda retry is capped.",
   "StartAt": "NotifyFamily",
   "States": {
     "NotifyFamily": {
