@@ -1,0 +1,214 @@
+README.md
+  s_8c2582443cfb76::t_432fa50cab9244 92-103,109-110,112-119,122-125
+backend/handlers/search_alerts.py
+  s_8c2582443cfb76::t_db31edfab9fbbe 223,225-226,239-256,273
+backend/handlers/telegram_webhook.py
+  s_8c2582443cfb76::t_db31edfab9fbbe 50-62,81-84,154
+backend/shared/exits.py
+  s_8c2582443cfb76::t_f6f820ab7e751a 5-8,12-13,22,26,38-45,53-54,56-71,74-93,102,105,111-112,115,126-127,138,144,146-164,196-219,225-226,230-231,233
+  s_8c2582443cfb76::t_4b4fc4388fbd61 110
+backend/shared/routes.py
+  s_8c2582443cfb76::t_37f47cb1c19a1f 1-128
+docs/AWS_SETUP.md
+  s_8c2582443cfb76::t_432fa50cab9244 167-172,177-178
+docs/HOW_TO_TEST.md
+  s_8c2582443cfb76::t_432fa50cab9244 79,82,87-88
+frontend/src/data/walkways.json
+  s_8c2582443cfb76::t_0151ae35ddee0b 1
+frontend/src/data/zones.json
+  s_8c2582443cfb76::t_0151ae35ddee0b 4-73,76-117,120-134,137-148
+frontend/src/map/DrawnMap.tsx
+  s_8c2582443cfb76::t_06121daffe534e 21-22,29
+frontend/src/map/MelaMap.tsx
+  s_8c2582443cfb76::t_06121daffe534e 5,93,124-126,130-142
+  s_8c2582443cfb76::t_edbb02aba91569 94,97,106-107,128-129
+  s_8c2582443cfb76::t_36e9716e24b81f 95-96,98-105
+frontend/src/map/types.ts
+  s_8c2582443cfb76::t_06121daffe534e 11-12
+frontend/src/mock.ts
+  s_8c2582443cfb76::t_06121daffe534e 9-10,31,182-192,195-196,198-209,211-213,215-216,223,233,243-250
+frontend/src/routes.ts
+  s_8c2582443cfb76::t_06121daffe534e 1-9,11,13-15,17-81
+  s_8c2582443cfb76::t_ebea1402540c67 10,12,16
+frontend/src/styles.css
+  s_8c2582443cfb76::t_06121daffe534e 84,112-113
+frontend/src/views/ExitPage.tsx
+  s_8c2582443cfb76::t_06121daffe534e 9-10,12-13,74-75,77-78,80-82,86-87
+frontend/src/views/MapScreen.tsx
+  s_8c2582443cfb76::t_dec2acb246631a 8,17,70,88,124-153
+scripts/sync_policies.py
+  s_8c2582443cfb76::t_0151ae35ddee0b 2-3,18-20
+template.yaml
+  s_8c2582443cfb76::t_db31edfab9fbbe 593
+tests/test_exits.py
+  s_8c2582443cfb76::t_4b4fc4388fbd61 5-8,21-25,31,38,99-101,113-114,128-131,165-238
+tests/test_search.py
+  s_8c2582443cfb76::t_0151ae35ddee0b 438-439
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "3.9.1",
+  "base_commit_sha": "2c53c9305d33f51abd7c55e231aa768f71b76b67",
+  "branch": "feat/map-live",
+  "prompts": {
+    "s_8c2582443cfb76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d3dd9fb-e4bd-4b4a-83c4-e59d8d418caf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:0bf68b2a446a850ff6ea254cf1232664660c947d67f9a4a82d2f0d94fe7d3c07",
+      "total_additions": 784,
+      "total_deletions": 125,
+      "accepted_lines": 773,
+      "overriden_lines": 0
+    }
+  },
+  "sessions": {
+    "s_8c2582443cfb76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d3dd9fb-e4bd-4b4a-83c4-e59d8d418caf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:0bf68b2a446a850ff6ea254cf1232664660c947d67f9a4a82d2f0d94fe7d3c07",
+      "stats": {
+        "total_additions": 784,
+        "total_deletions": 125,
+        "accepted_lines": 773,
+        "overriden_lines": 0,
+        "files": {
+          "README.md": {
+            "total_additions": 26,
+            "total_deletions": 8,
+            "accepted_lines": 26,
+            "overriden_lines": 0
+          },
+          "backend/handlers/search_alerts.py": {
+            "total_additions": 22,
+            "total_deletions": 2,
+            "accepted_lines": 22,
+            "overriden_lines": 0
+          },
+          "backend/handlers/telegram_webhook.py": {
+            "total_additions": 18,
+            "total_deletions": 3,
+            "accepted_lines": 18,
+            "overriden_lines": 0
+          },
+          "backend/shared/exits.py": {
+            "total_additions": 113,
+            "total_deletions": 42,
+            "accepted_lines": 112,
+            "overriden_lines": 0
+          },
+          "backend/shared/routes.py": {
+            "total_additions": 128,
+            "total_deletions": 0,
+            "accepted_lines": 128,
+            "overriden_lines": 0
+          },
+          "docs/AWS_SETUP.md": {
+            "total_additions": 8,
+            "total_deletions": 3,
+            "accepted_lines": 8,
+            "overriden_lines": 0
+          },
+          "docs/HOW_TO_TEST.md": {
+            "total_additions": 4,
+            "total_deletions": 3,
+            "accepted_lines": 4,
+            "overriden_lines": 0
+          },
+          "frontend/src/data/walkways.json": {
+            "total_additions": 1,
+            "total_deletions": 0,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "frontend/src/data/zones.json": {
+            "total_additions": 139,
+            "total_deletions": 18,
+            "accepted_lines": 139,
+            "overriden_lines": 0
+          },
+          "frontend/src/map/DrawnMap.tsx": {
+            "total_additions": 3,
+            "total_deletions": 3,
+            "accepted_lines": 3,
+            "overriden_lines": 0
+          },
+          "frontend/src/map/MelaMap.tsx": {
+            "total_additions": 41,
+            "total_deletions": 11,
+            "accepted_lines": 34,
+            "overriden_lines": 0
+          },
+          "frontend/src/map/types.ts": {
+            "total_additions": 2,
+            "total_deletions": 0,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          },
+          "frontend/src/mock.ts": {
+            "total_additions": 43,
+            "total_deletions": 13,
+            "accepted_lines": 43,
+            "overriden_lines": 0
+          },
+          "frontend/src/routes.ts": {
+            "total_additions": 84,
+            "total_deletions": 3,
+            "accepted_lines": 81,
+            "overriden_lines": 0
+          },
+          "frontend/src/styles.css": {
+            "total_additions": 3,
+            "total_deletions": 1,
+            "accepted_lines": 3,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/ExitPage.tsx": {
+            "total_additions": 13,
+            "total_deletions": 5,
+            "accepted_lines": 13,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/MapScreen.tsx": {
+            "total_additions": 34,
+            "total_deletions": 0,
+            "accepted_lines": 34,
+            "overriden_lines": 0
+          },
+          "scripts/sync_policies.py": {
+            "total_additions": 5,
+            "total_deletions": 3,
+            "accepted_lines": 5,
+            "overriden_lines": 0
+          },
+          "template.yaml": {
+            "total_additions": 1,
+            "total_deletions": 0,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "tests/test_exits.py": {
+            "total_additions": 94,
+            "total_deletions": 7,
+            "accepted_lines": 94,
+            "overriden_lines": 0
+          },
+          "tests/test_search.py": {
+            "total_additions": 2,
+            "total_deletions": 0,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          }
+        }
+      }
+    }
+  },
+  "integrity": {"v":1,"commit":"2c53c9305d33f51abd7c55e231aa768f71b76b67","tree":"20b487d825b8adfbd846b697216ff83f2803cfdc","files":{"README.md":"61e36b18bb0881f2bf73a7ccdfff8b6a44f0adf4","backend/handlers/search_alerts.py":"c2d6faae936f8d04f35c855cc1008ca6978ff833","backend/handlers/telegram_webhook.py":"e43100b6937e3ef4fb4ed93ea99fbaa1f772c118","backend/shared/exits.py":"d9dbac0739488c3ef51a6f4eae55ccb99e3e008e","backend/shared/routes.py":"b663b11c02c78b59b999cfb02c97defeaf1f079e","docs/AWS_SETUP.md":"60c8cd79a0b8a70ba16236461a8a56f3817d0122","docs/HOW_TO_TEST.md":"fca25a90986d990cbd36d9c5c0b9f21cb6a8a499","frontend/src/data/walkways.json":"9239162ad4314fde819deaf846b20c1c9a036c55","frontend/src/data/zones.json":"12b32cde3599dd937972148d90317366659a63d7","frontend/src/map/DrawnMap.tsx":"de30f7e313ed4e0e1eccf5c3c4fb50f88d0c88af","frontend/src/map/MelaMap.tsx":"bcbebe6646be6444ca2b93cfcff9ec1856a9f7ca","frontend/src/map/types.ts":"8a09862a307c8d02e02af49ba291b938796d71e1","frontend/src/mock.ts":"7bee14a645112c0d91218ee7054617e4331e088b","frontend/src/routes.ts":"e1c698084d748c96f85883438ec71352c8b158a8","frontend/src/styles.css":"e1b1e01b72d79ee67f2aebade8e2d1662f9b3ca8","frontend/src/views/ExitPage.tsx":"3987796981a9528839921bb7f43bc0d37baca8e3","frontend/src/views/MapScreen.tsx":"e14c033c62d3b63b6593c7ce75f1d3f3a60603d5","scripts/sync_policies.py":"aa7e542461acb0f2df10c4142760f76935d2f2c4","template.yaml":"b02a948f1896af4bac7e0156073dc7de8cae0b46","tests/test_exits.py":"3c0397268ec755e4567e10123a9172d811ecc44e","tests/test_search.py":"9c9736699c56f56cc31b1e0879693ddee0645e72"},"digest":"3885c11e50af747ccb395eac5bcdff7e51c0ab488bbf078db1e38851a3d48170"}
+}
