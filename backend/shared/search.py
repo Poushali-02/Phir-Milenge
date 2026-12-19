@@ -55,6 +55,12 @@ def layout() -> dict:
     for hid, h in data["hotspots"].items():
         if h["zone"] not in data["zones"]:
             raise ValueError(f"hotspot {hid}: unknown zone {h['zone']}")
+    for zid, z in data["zones"].items():
+        if z.get("exit") and z["exit"] not in data.get("gates", {}):
+            raise ValueError(f"zone {zid}: unknown exit gate {z['exit']}")
+    for did, d in data.get("desks", {}).items():
+        if d.get("zone") and d["zone"] not in data["zones"]:
+            raise ValueError(f"desk {did}: unknown zone {d['zone']}")
     return data
 
 

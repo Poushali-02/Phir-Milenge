@@ -1,20 +1,150 @@
 {
-  "_note": "DEMO LAYOUT. Replace with the real loudspeaker towers / sectors and the places lost people turn up. Ids must match [A-Za-z0-9-]. A volunteer checks in to a zone or to a hotspot; alerts widen from the last-seen zone to its neighbours, then to every zone.",
+  "_note": "DEMO LAYOUT WITH DUMMY POSITIONS near the south tip of Sagar Island. Replace with the real loudspeaker towers / sectors, the places lost people turn up, the exit gates the organisers want each sector to use, and the help desks. Ids must match [A-Za-z0-9-]. A volunteer checks in to a zone or to a hotspot; alerts widen from the last-seen zone to its neighbours, then to every zone.",
   "zones": {
-    "T1": {"name": "Tower 1", "neighbours": ["T2"]},
-    "T2": {"name": "Tower 2", "neighbours": ["T1", "T3"]},
-    "T3": {"name": "Tower 3", "neighbours": ["T2", "T4"]},
-    "T4": {"name": "Tower 4", "neighbours": ["T3", "T5"]},
-    "T5": {"name": "Tower 5", "neighbours": ["T4", "T6"]},
-    "T6": {"name": "Tower 6", "neighbours": ["T5"]}
+    "T1": {
+      "name": "Tower 1",
+      "neighbours": [
+        "T2"
+      ],
+      "lat": 21.63771,
+      "lng": 88.07041,
+      "exit": "G1",
+      "exit_walk_min": 22,
+      "exit_hint": "Walk away from the sea past the ghat steps; Gate 1 is beside the parking ground."
+    },
+    "T2": {
+      "name": "Tower 2",
+      "neighbours": [
+        "T1",
+        "T3"
+      ],
+      "lat": 21.638531,
+      "lng": 88.074838,
+      "exit": "G1",
+      "exit_walk_min": 16,
+      "exit_hint": "Go round the temple on the left, then straight to Gate 1."
+    },
+    "T3": {
+      "name": "Tower 3",
+      "neighbours": [
+        "T2",
+        "T4"
+      ],
+      "lat": 21.63807,
+      "lng": 88.080182,
+      "exit": "G2",
+      "exit_walk_min": 28,
+      "exit_hint": "Follow the market lane north to Gate 2."
+    },
+    "T4": {
+      "name": "Tower 4",
+      "neighbours": [
+        "T3",
+        "T5"
+      ],
+      "lat": 21.638419,
+      "lng": 88.085014,
+      "exit": "G2",
+      "exit_walk_min": 19,
+      "exit_hint": "Head for the bus stand; Gate 2 is just past it."
+    },
+    "T5": {
+      "name": "Tower 5",
+      "neighbours": [
+        "T4",
+        "T6"
+      ],
+      "lat": 21.640461,
+      "lng": 88.090475,
+      "exit": "G3",
+      "exit_walk_min": 31,
+      "exit_hint": "Walk north past the food stalls to Gate 3."
+    },
+    "T6": {
+      "name": "Tower 6",
+      "neighbours": [
+        "T5"
+      ],
+      "lat": 21.640212,
+      "lng": 88.096461,
+      "exit": "G3",
+      "exit_walk_min": 30,
+      "exit_hint": "Keep the jetty behind you and walk inland to Gate 3."
+    }
   },
   "hotspots": {
-    "H-ghat": {"name": "Main ghat steps", "zone": "T1"},
-    "H-temple": {"name": "Temple gate", "zone": "T2"},
-    "H-market": {"name": "Market lane sweet shop", "zone": "T3"},
-    "H-bus": {"name": "Bus stand", "zone": "T4"},
-    "H-police-4": {"name": "Police booth near T4", "zone": "T4"},
-    "H-food": {"name": "Food stall area", "zone": "T5"},
-    "H-jetty": {"name": "Jetty / ferry point", "zone": "T6"}
+    "H-ghat": {
+      "name": "Main ghat steps",
+      "zone": "T1",
+      "lat": 21.636704,
+      "lng": 88.070039
+    },
+    "H-temple": {
+      "name": "Temple gate",
+      "zone": "T2",
+      "lat": 21.638877,
+      "lng": 88.075312
+    },
+    "H-market": {
+      "name": "Market lane sweet shop",
+      "zone": "T3",
+      "lat": 21.640281,
+      "lng": 88.080425
+    },
+    "H-bus": {
+      "name": "Bus stand",
+      "zone": "T4",
+      "lat": 21.640272,
+      "lng": 88.085998
+    },
+    "H-police-4": {
+      "name": "Police booth near T4",
+      "zone": "T4",
+      "lat": 21.638327,
+      "lng": 88.084634
+    },
+    "H-food": {
+      "name": "Food stall area",
+      "zone": "T5",
+      "lat": 21.639534,
+      "lng": 88.090404
+    },
+    "H-jetty": {
+      "name": "Jetty / ferry point",
+      "zone": "T6",
+      "lat": 21.637322,
+      "lng": 88.097247
+    }
+  },
+  "gates": {
+    "G1": {
+      "name": "Gate 1 (west, parking)",
+      "lat": 21.643868,
+      "lng": 88.070425
+    },
+    "G2": {
+      "name": "Gate 2 (bus road)",
+      "lat": 21.646559,
+      "lng": 88.084832
+    },
+    "G3": {
+      "name": "Gate 3 (east)",
+      "lat": 21.650714,
+      "lng": 88.092008
+    }
+  },
+  "desks": {
+    "desk-A": {
+      "name": "Help desk A (near Tower 2)",
+      "zone": "T2",
+      "lat": 21.639671,
+      "lng": 88.074009
+    },
+    "desk-B": {
+      "name": "Help desk B (near Tower 5)",
+      "zone": "T5",
+      "lat": 21.640551,
+      "lng": 88.092431
+    }
   }
 }

@@ -5,15 +5,18 @@ import { config } from "./config";
 import { ClusterIntake } from "./views/ClusterIntake";
 import { Control } from "./views/Control";
 import { ControlRoom } from "./views/ControlRoom";
+import { ExitPage } from "./views/ExitPage";
 import { FoundIntake } from "./views/FoundIntake";
 import { Ishaara } from "./views/Ishaara";
 import { Login } from "./views/Login";
+import { MapScreen } from "./views/MapScreen";
 import { Privacy } from "./views/Privacy";
 import { PublicCounts } from "./views/PublicCounts";
 import { QrScanner } from "./views/QrScanner";
 import { Queue } from "./views/Queue";
 import { Search } from "./views/Search";
 import { StatusPage } from "./views/StatusPage";
+import "./tw.css";
 import "./styles.css";
 
 type Screen = {
@@ -102,6 +105,13 @@ const ICONS = {
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
     </svg>
   ),
+  map: (
+    <svg {...iconProps}>
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+      <line x1="8" y1="2" x2="8" y2="18" />
+      <line x1="16" y1="6" x2="16" y2="22" />
+    </svg>
+  ),
 };
 
 const SCREENS: Screen[] = [
@@ -109,6 +119,7 @@ const SCREENS: Screen[] = [
   { path: "/queue", label: "Verify", shortLabel: "Verify", icon: ICONS.verify, roles: ["desk"], render: (u) => <Queue user={u} /> },
   { path: "/search", label: "Active searches", shortLabel: "Searches", icon: ICONS.search, roles: ["field", "desk"], render: (_, go) => <Search go={go} /> },
   { path: "/control", label: "Search status", shortLabel: "Status", icon: ICONS.status, roles: ["desk", "admin"], render: (u) => <Control user={u} /> },
+  { path: "/map", label: "Map", shortLabel: "Map", icon: ICONS.map, roles: ["field", "desk", "admin"], render: (u, go) => <MapScreen user={u} go={go} /> },
   { path: "/scan", label: "Scan band", shortLabel: "Scan", icon: ICONS.scan, roles: ["field", "desk"], render: (_, go) => <QrScanner go={go} /> },
   { path: "/found", label: "Found person", shortLabel: "Found", icon: ICONS.found, roles: ["field", "desk"], render: () => <FoundIntake /> },
   { path: "/ishaara", label: "Ishaara", shortLabel: "Ishaara", icon: ICONS.ishaara, roles: ["field", "desk"], render: () => <Ishaara /> },
@@ -135,6 +146,7 @@ function App() {
   const status = path.match(/^\/status\/([0-9a-f]+)$/);
   if (status) return <StatusPage token={status[1]} />;
   if (path === "/board") return <PublicCounts />;
+  if (path === "/exit") return <ExitPage />;
 
   if (user === undefined) return <p className="muted pad">Loading…</p>;
   if (!user) return (

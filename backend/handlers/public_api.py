@@ -2,6 +2,7 @@
 
   GET  /public/counts            anonymised totals only (zero photos, zero names)
   GET  /public/status/{token}    family status card for the holder of the status link
+  GET  /public/exits             exit gates, their status and the gate for each tower (no people)
   GET  /privacy/audit            hash-chain entries + verification + retention settings (desk/admin)
   POST /privacy/deny-test        live Cedar proof: browsing faces / reading another desk -> DENY
 """
@@ -11,7 +12,7 @@ import os
 
 import boto3
 
-from shared import authz, db, http
+from shared import authz, db, exits, http
 from shared.audit import AuditLog
 
 repo = db.Repo()
@@ -27,6 +28,11 @@ LABELS = {db.SAFE: "With family", db.MISSING: "Searching", db.FOUND_UNVERIFIED: 
 @http.api
 def counts(event: dict):
     return 200, {**repo.counts(), "retention_days": db.RETENTION_DAYS}
+
+
+@http.api
+def public_exits(event: dict):
+    return 200, exits.Gates(repo).public_view()
 
 
 @http.api
@@ -100,7 +106,7 @@ def control_room_records(event: dict):
     return 200, {"records": repo.control_room_records()}
 
 
-ROUTES = {"GET /public/counts": counts, "GET /public/status/{token}": status,
+ROUTES = {"GET /public/counts": counts, "GET /public/status/{token}": status, "GET /public/exits": public_exits,
           "GET /privacy/audit": audit_view, "POST /privacy/deny-test": deny_test,
           "GET /control-room/records": control_room_records}
 

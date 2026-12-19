@@ -22,6 +22,7 @@ export function PublicCounts() {
         <div className="board-stat ok"><span>Reunited</span><strong>{c.reunited}</strong></div>
         <div className="board-stat warn"><span>Waiting</span><strong>{c.waiting}</strong></div>
       </div>
+      <p><a href="/exit">Which exit gate should I use? →</a></p>
       <p className="muted">All photos and records are deleted after {c.retention_days} days.</p>
     </main>
   );

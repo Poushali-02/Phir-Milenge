@@ -435,3 +435,5 @@ def test_frontend_zones_copy_matches():
     root = Path(__file__).resolve().parent.parent
     assert (root / "frontend/src/data/zones.json").read_text() == (root / "backend/data/zones.json").read_text(), \
         "run scripts/sync_policies.py"
+    assert (root / "frontend/src/data/walkways.json").read_text() == (root / "backend/data/walkways.json").read_text(), \
+        "run scripts/sync_policies.py"

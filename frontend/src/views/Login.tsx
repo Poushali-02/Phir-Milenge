@@ -27,6 +27,7 @@ export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
         <p className="muted">Demo family: CLUSTER-905, status page <a href="/status/905a905a905a905a905a905a" target="_blank">/status/905a…</a>,
           Munni's band <code>QR-11111111-2222-4333-8444-555555555555</code>.{" "}
           <button className="link" onClick={() => { resetMock(); location.reload(); }}>Reset demo data</button></p>
+        <p className="muted">Public pages: <a href="/exit">nearest exit gate</a> · <a href="/board">counts</a></p>
       </Card>
     );
   }

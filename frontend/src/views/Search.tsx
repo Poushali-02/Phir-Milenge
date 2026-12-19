@@ -33,6 +33,14 @@ export function Search({ go }: { go: (p: string) => void }) {
   }, []);
 
   useEffect(() => { load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
+  const [focus, setFocus] = useState<string | null>(() => sessionStorage.getItem("pm-focus-alert"));
+  useEffect(() => {
+    if (!focus || !data) return;
+    sessionStorage.removeItem("pm-focus-alert");
+    document.getElementById(`alert-${focus}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const t = setTimeout(() => setFocus(null), 4000);
+    return () => clearTimeout(t);
+  }, [focus, data]);
 
   if (!data) return <><h1>Active searches</h1><ErrorBox error={err} /><p className="muted">Loading…</p></>;
   return (
@@ -42,7 +50,7 @@ export function Search({ go }: { go: (p: string) => void }) {
       <ErrorBox error={err} />
       {data.duty && data.jobs.map((j) => <JobCard key={`${j.alert_id}/${j.hotspot}`} job={j} onDone={load} go={go} />)}
       {data.duty && data.alerts.length === 0 && <p className="muted">Nobody reported missing near {data.duty.place}. Refreshes every 10 s.</p>}
-      {data.duty && data.alerts.map((a) => <AlertCard key={a.alert_id} alert={a} onDone={load} go={go} />)}
+      {data.duty && data.alerts.map((a) => <AlertCard key={a.alert_id} alert={a} onDone={load} go={go} focused={focus === a.alert_id} />)}
     </>
   );
 }
@@ -110,7 +118,7 @@ function JobCard({ job, onDone, go }: { job: Job; onDone: () => void; go: (p: st
   );
 }
 
-function AlertCard({ alert: a, onDone, go }: { alert: Alert; onDone: () => void; go: (p: string) => void }) {
+function AlertCard({ alert: a, onDone, go, focused }: { alert: Alert; onDone: () => void; go: (p: string) => void; focused?: boolean }) {
   const [photo, setPhoto] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   async function call(fn: () => Promise<void>) { setErr(null); try { await fn(); } catch (e) { setErr(errMsg(e)); } }
@@ -123,6 +131,7 @@ function AlertCard({ alert: a, onDone, go }: { alert: Alert; onDone: () => void;
     go("/found");
   });
   return (
+    <div id={`alert-${a.alert_id}`} className={focused ? "focus-wrap" : undefined}>
     <Card tone={a.urgent ? "bad" : undefined} title={<>{a.name || a.description} {a.urgent && <Badge tone="bad">urgent</Badge>}</>}>
       <p><strong>{a.description}</strong></p>
       <p className="muted">Last seen {a.last_seen}, about {a.minutes_ago} min ago · alert reaches {LEVEL[a.level]} · {a.searching} searching</p>
@@ -136,5 +145,6 @@ function AlertCard({ alert: a, onDone, go }: { alert: Alert; onDone: () => void;
       {!a.has_photo && <p className="muted">No photo shared by the family.</p>}
       <ErrorBox error={err} />
     </Card>
+    </div>
   );
 }

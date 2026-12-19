@@ -13,19 +13,26 @@
     "@aws-sdk/client-transcribe-streaming": "^3.1192.0",
     "@aws-sdk/credential-provider-cognito-identity": "^3.973.1",
     "amazon-cognito-identity-js": "^6.3.22",
+    "clsx": "^2.1.1",
     "jsqr": "^1.4.0",
+    "lucide-react": "^1.94.0",
+    "maplibre-gl": "^6.23.0",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.3"
   },
-    "overrides": {
-      "rollup": "npm:@rollup/wasm-node@^4.71.1"
-    },
-    "devDependencies": {
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/geojson": "^7946.0.16",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.5.4",
     "vite": "^5.4.0"
   }

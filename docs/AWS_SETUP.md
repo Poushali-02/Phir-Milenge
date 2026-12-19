@@ -154,10 +154,28 @@ sam deploy --profile phir --parameter-overrides `
   DemoMode="true"
 ```
 
+`EnableRealMap` is optional (default `false`). Set `EnableRealMap="true"` only if you want
+the map on Amazon Location instead of CARTO's free tiles; it creates an
+`AWS::Location::APIKey` limited to `geo-maps:*` on the default provider (and to your
+`FrontendUrl` once that is set). Read its value after deploy with
+`aws location describe-key --key-name phir-milenge-map --profile phir --query Key --output text`
+and put it in Amplify as `VITE_MAP_API_KEY`. Pricing (ap-south-1, AWS price list): $0.04 per
+1,000 map tiles; new accounts get 500,000 tiles a month free for the first 3 months.
+
+`GateChannelId` is optional (default empty). For live gate news, create a **public** Telegram
+channel (for example `@YourMelaGates`), add the bot as an admin that can post, and pass
+`GateChannelId="@YourMelaGates"`. Every gate or crossing change from the control room is then
+posted there, and `/exit` plus the bot's `/map` menu show a "Live gate updates" link.
+
+Crossings (checkpoints) need no setup: their state is stored in the same DynamoDB table
+(`CHECKPOINT#<id>`), and the route `POST /checkpoints/{checkpoint_id}` comes with the stack.
+The crossings themselves and the walkway network live in `backend/data/walkways.json`.
+
 `ZoneChatIds` is optional (default `{}`): one Telegram group per zone in
 `backend/data/zones.json`, for volunteers who have the app closed. Leave it out and alerts
 still show in the app. Before a real pilot, replace the demo zones and hotspots in
-`backend/data/zones.json` with the real towers and places, then run
+`backend/data/zones.json` (and the walkways in `backend/data/walkways.json`) with the real
+towers, places and lanes, then run
 `python scripts/sync_policies.py` (it copies the file to the frontend too).
 
 First deploy takes about 5 minutes. Afterwards:
@@ -179,6 +197,13 @@ Invoke-RestMethod -Method Post "https://api.telegram.org/bot$($env:TG_TOKEN)/set
 ```
 
 Check: `Invoke-RestMethod "https://api.telegram.org/bot$($env:TG_TOKEN)/getWebhookInfo"`.
+
+---
+
+Optional, in BotFather: `/setcommands` → pick the bot → send
+`map - Which exit gate to use`
+`status - Your family's status`
+so pilgrims see `/map` in the menu. Anyone can use `/map`; it needs no sign-up.
 
 ---
 
@@ -225,7 +250,7 @@ When it says `READY`, add `TranscribeVocabulary="phir-hi"` to the deploy command
    using the stack outputs. Add `VITE_TRANSCRIBE_VOCABULARY=phir-hi` only once step 10's
    vocabulary is `READY`. Never set `VITE_MOCK` here: it turns off sign-in.
 4. **Rewrites and redirects** → add: source `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webmanifest)$)([^.]+$)/>`,
-   target `/index.html`, type `200 (Rewrite)`. This makes `/status/<token>` links work.
+   target `/index.html`, type `200 (Rewrite)`. This makes `/status/<token>`, `/exit` and `/board` links work.
 5. When the app URL exists (`https://main.xxxx.amplifyapp.com`), redeploy the stack with
    `FrontendUrl="https://main.xxxx.amplifyapp.com"` so CORS only allows your app.
 

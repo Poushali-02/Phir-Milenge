@@ -1,5 +1,6 @@
 """Copy policies/ (canonical) into backend/policies/ so `sam build` bundles them,
-and backend/data/zones.json into the frontend (zone and hotspot names for the PWA).
+and backend/data/zones.json + walkways.json into the frontend (places and walking
+routes for the PWA's offline map and mock mode).
 
 Run before `sam build`. Tests fail if either copy drifts.
 """
@@ -14,5 +15,6 @@ for name in ("schema.cedarschema", "rules.cedar"):
 print(f"synced policies -> {dst.relative_to(root)}")
 zones = root / "frontend" / "src" / "data"
 zones.mkdir(exist_ok=True)
-shutil.copyfile(root / "backend" / "data" / "zones.json", zones / "zones.json")
-print(f"synced zones -> {zones.relative_to(root)}")
+for name in ("zones.json", "walkways.json"):
+    shutil.copyfile(root / "backend" / "data" / name, zones / name)
+print(f"synced zones and walkways -> {zones.relative_to(root)}")
