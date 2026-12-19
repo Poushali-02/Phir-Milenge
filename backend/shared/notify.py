@@ -68,3 +68,10 @@ def family_update(repo: db.Repo, cluster_id: str, text: str, kind: str = "update
     meta = repo.get_cluster_meta(cluster_id)
     if meta and meta.get("anchor_chat_id"):
         send_text(meta["anchor_chat_id"], text)
+
+
+def control_room(text: str) -> None:
+    """Send a status record update to the Control Room Telegram group if configured."""
+    chat = os.environ.get("CONTROL_ROOM_CHAT_ID", "")
+    if chat:
+        send_text(chat, text)

@@ -130,7 +130,7 @@ def handler(event, context):
 
 
 def _propose(desk_id: str, found: tuple[str, str], missing_cid: str, missing_pid: str,
-             source: str, score: float) -> str | None:
+             source: str, score: float, found_by: str = "") -> str | None:
     try:
         node = repo.get_node(missing_cid, missing_pid)
     except db.NotFound:
@@ -139,10 +139,17 @@ def _propose(desk_id: str, found: tuple[str, str], missing_cid: str, missing_pid
         return None
     pair = repo.create_pair(desk_id, (missing_cid, missing_pid), found, source, score)
     try:
-        repo.set_node_status(missing_cid, missing_pid, db.FOUND_UNVERIFIED)
+        extra = {"found_at_desk": desk_id}
+        if found_by:
+            extra["found_by"] = found_by
+        repo.set_node_status(missing_cid, missing_pid, db.FOUND_UNVERIFIED, **extra)
     except db.TransitionError:
         pass  # someone else proposed them first; both pairs stay in the queue
     audit.append("system", "ProposePair", pair["pair_id"], {"source": source, "score": round(score, 1)})
+    notify.control_room(
+        f"POSSIBLE MATCH ({missing_cid}): {node.get('name', '?')} via {source} ({round(score, 1)}%)\n"
+        f"At {desk_id} | Found volunteer: {found_by or 'system'}"
+    )
     return pair["pair_id"]
 
 
@@ -217,10 +224,10 @@ def _process_one(m: dict) -> None:
                 ext = h["Face"].get("ExternalImageId", "")
                 if ":" in ext:
                     mc, mp = ext.split(":", 1)
-                    _propose(desk_id, (cid, pid), mc, mp, "rekognition", h["Similarity"])
+                    _propose(desk_id, (cid, pid), mc, mp, "rekognition", h["Similarity"], found_by=vol.id)
 
     for c in _text_candidates(m.get("name_heard", ""), m.get("typed_district", ""), m.get("age")):
-        _propose(desk_id, (cid, pid), c.cluster_id, c.person_id, "typed_details", c.score)
+        _propose(desk_id, (cid, pid), c.cluster_id, c.person_id, "typed_details", c.score, found_by=vol.id)
 
     if m.get("voice"):
         job = f"phir-{m['intake_id']}"

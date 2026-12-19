@@ -191,3 +191,8 @@ when {
   resource.offered_to == principal &&
   resource.alert.open
 };
+// ---------------------------------------------------------------- control room
+
+@id("read-control-room-admin")
+permit (principal, action == Action::"ReadControlRoom", resource)
+when { principal.role == "admin" };

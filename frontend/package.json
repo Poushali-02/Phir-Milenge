@@ -18,7 +18,10 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
-  "devDependencies": {
+    "overrides": {
+      "rollup": "npm:@rollup/wasm-node@^4.71.1"
+    },
+    "devDependencies": {
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",

@@ -454,6 +454,19 @@ const routes: [RegExp, string, (db: Db, u: User | null, b: any, m: RegExpMatchAr
       { test: "Open family context with no active pair", action: "ViewClusterContext", decision: "DENY", policy: [] },
     ] };
   }],
+  [/^\/control-room\/records$/, "GET", (db, u) => {
+    const me = need(u, ["admin"]);
+    log(db, me.sub, "ReadControlRoom", "main");
+    const records = Object.values(db.clusters)
+      .filter((c) => c.cluster_id.startsWith("CLUSTER-"))
+      .flatMap((c) => c.nodes.filter((n) => n.status !== "safe").map((n) => ({
+        cluster_id: c.cluster_id, person_id: n.person_id, name: n.name, age: n.age,
+        gender: "", district: n.district, marks: n.marks, status: n.status,
+        desk_id: c.desk_id, anchor_contact: c.anchor, anchor_linked: false,
+        created_by: "desk-demo", found_at_desk: "", found_by: "", created_at: 0,
+      })));
+    return { records };
+  }],
   [/^\/public\/counts$/, "GET", (db) => ({ ...db.counts, waiting: Math.max(db.counts.reported - db.counts.reunited, 0), retention_days: 7 })],
   [/^\/public\/status\/([^/]+)$/, "GET", (db, _u, _b, m) => {
     const c = Object.values(db.clusters).find((x) => x.link === m[1]);

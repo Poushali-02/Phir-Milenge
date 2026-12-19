@@ -81,6 +81,9 @@ def handler(event, context):
                              "Reunited. Phir milenge!" + ("" if status == db.CLUSTER_RESOLVED else
                              " We are still looking for the others in your family."),
                              kind="reunited", extra={"cluster_status": status})
+        notify.control_room(
+            f"REUNITED ({pair['missing_cluster']}): handover {pair_id} confirmed at {pair['desk_id']}."
+        )
         audit.append("system", "Reunited", pair_id, {"cluster_status": status})
         return {"reunited": True, "cluster_status": status}
 

@@ -235,7 +235,8 @@ def test_alert_reaches_zone_offers_hotspots_and_widens(env):
     r = report_bablu(m)
     [aid] = r["search_alerts"]
     assert fake.started[-1]["alert_id"] == aid
-    assert ("-100t4", sent[-1][1]) == sent[-1] and "Bablu" not in sent[-1][1]   # zone group, no name
+    zone_msgs = [t for c, t in sent if c == "-100t4"]
+    assert len(zone_msgs) == 1 and "Bablu" not in zone_msgs[0]                  # zone group, no name
 
     code, mine = call(s, "GET /search", FIONA)
     assert code == 200 and [a["alert_id"] for a in mine["alerts"]] == [aid]

@@ -46,6 +46,7 @@ entity CandidatePair {
 entity FaceCollection;
 entity QrBand;
 entity AuditLog;
+entity ControlRoom;
 
 action CreateCluster appliesTo { principal: Volunteer, resource: Desk };
 action ReadCluster appliesTo { principal: Volunteer, resource: Cluster };
@@ -97,3 +98,4 @@ action RespondSearchJob appliesTo { principal: Volunteer, resource: SearchJob };
 
 // Restarting an escalated handover: like approval, a minor needs two volunteers.
 action ApproveRestart, RestartHandover appliesTo { principal: Volunteer, resource: CandidatePair };
+action ReadControlRoom appliesTo { principal: Volunteer, resource: ControlRoom };
