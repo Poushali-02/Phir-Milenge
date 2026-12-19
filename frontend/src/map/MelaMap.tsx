@@ -2,6 +2,7 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState, type Reac
 import { DoorOpen, LifeBuoy } from "lucide-react";
 import { Map, MapControls, MapMarker, MapRoute, MarkerContent, MarkerLabel, MarkerPopup, type MapRef } from "@/components/ui/map";
 import { config } from "../config";
+import { CHECKPOINTS } from "../routes";
 import { DESKS, GATES, HOTSPOTS, ZONES, type LatLng } from "../zones";
 import { DrawnMap } from "./DrawnMap";
 import { GATE_COLOR, type MapLayers } from "./types";
@@ -89,7 +90,21 @@ function LiveMap({ layers, height, onFail, placeExtra }: { layers: MapLayers; he
 
   const searching = layers.searching ?? {};
   const everywhere = (searching.ALL ?? 0) > 0;
-  const route = layers.highlightZone && layers.highlightGate ? [ZONES[layers.highlightZone], GATES[layers.highlightGate]] : null;
+  const line = layers.route ?? null;
+  const lineKey = line ? line.map((p) => p.join(",")).join(";") : "";
+  useEffect(() => {          // zoom to the route when one is shown (retry until the map exists)
+    if (!line || line.length < 2) return;
+    const lngs = line.map((p) => p[0]), lats = line.map((p) => p[1]);
+    let tries = 0, timer: ReturnType<typeof setTimeout> | undefined;
+    const go = () => {
+      const m = ref.current;
+      if (!m) { if (tries++ < 20) timer = setTimeout(go, 250); return; }
+      m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 60, maxZoom: 17, duration: 600 });
+    };
+    go();
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lineKey]);
 
   return (
     <div className="map-box" style={{ height }}>
@@ -106,10 +121,25 @@ function LiveMap({ layers, height, onFail, placeExtra }: { layers: MapLayers; he
             <MarkerPopup anchor="bottom"><p className="text-sm">You are here (shown on this phone only, not sent)</p></MarkerPopup>
           </MapMarker>
         )}
-        {route && route[0] && route[1] && (
-          <MapRoute id="exit-route" coordinates={[[route[0].lng, route[0].lat], [route[1].lng, route[1].lat]]}
-            color="#111827" width={4} dashArray={[2, 1.5]} interactive={false} />
+        {line && line.length > 1 && (
+          <MapRoute key={line.map((p) => p.join(",")).join(";")} id="exit-route" coordinates={line}
+            color="#1d4ed8" width={5} opacity={0.9} interactive={false} />
         )}
+        {Object.entries(layers.checkpoints ?? {}).filter(([id]) => CHECKPOINTS[id]).map(([id, st]) => {
+          const c = CHECKPOINTS[id], blocked = st === "blocked";
+          return (
+            <MapMarker key={`c-${id}-${blocked}`} longitude={c.lng} latitude={c.lat}>
+              <MarkerContent>
+                <div className={blocked ? "rounded-md bg-red-700 px-1.5 py-0.5 text-[11px] font-bold text-white shadow"
+                  : "size-3 rounded-full border-2 border-stone-500 bg-white"}>{blocked ? "🚧 blocked" : ""}</div>
+              </MarkerContent>
+              <MarkerPopup anchor="bottom">
+                <p className="font-semibold">{c.name}</p>
+                <p className={`text-sm ${blocked ? "text-red-700" : ""}`}>{blocked ? "Blocked by the control room: routes go round it" : "Crossing: open"}</p>
+              </MarkerPopup>
+            </MapMarker>
+          );
+        })}
 
         {Object.entries(GATES).map(([id, g]) => {
           const st = layers.gates?.[id] ?? "open", hl = layers.highlightGate === id;

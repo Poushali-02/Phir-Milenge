@@ -47,6 +47,19 @@ def _status_text(cid: str) -> str:
     return "\n".join(lines)
 
 
+def _send_exit(chat_id: int | str, zone: str) -> None:
+    """The gate answer as text, then the gate as a map pin (opens the phone's maps app)."""
+    g = exits.Gates(repo)
+    flat, blocked = g.flat(), g.blocked()
+    notify.send_text(chat_id, exits.exit_text(zone, flat, blocked))
+    r = exits.recommend(zone, flat, blocked)
+    if r and r.get("gate"):
+        gate = exits.layout()["gates"][r["gate"]]
+        notify.telegram("sendVenue", {
+            "chat_id": chat_id, "latitude": gate["lat"], "longitude": gate["lng"], "title": gate["name"],
+            "address": f"{r['walk_min']} min walk. The maps app doesn't know mela barricades: follow the route above."})
+
+
 def _exit_menu(chat_id: int | str) -> None:
     zones = list(exits.layout()["zones"].items())
     rows = [[{"text": z["name"], "callback_data": f"exit:{zid}"} for zid, z in zones[i:i + 3]] for i in range(0, len(zones), 3)]
@@ -65,8 +78,10 @@ def _on_message(msg: dict) -> None:
     if msg.get("location") and msg["chat"].get("type") == "private":
         # Used for this one answer only: not stored, not logged.
         zone, metres = exits.nearest_zone(msg["location"]["latitude"], msg["location"]["longitude"])
-        notify.send_text(chat_id, "You seem to be outside the mela area. Send /map and pick your tower."
-                         if metres > FAR_M else exits.exit_text(zone, exits.Gates(repo).flat()))
+        if metres > FAR_M:
+            notify.send_text(chat_id, "You seem to be outside the mela area. Send /map and pick your tower.")
+        else:
+            _send_exit(chat_id, zone)
         return
     if re.match(r"^/(map|exit)(@\w+)?$", text):
         _exit_menu(chat_id)
@@ -136,7 +151,7 @@ def _on_callback(cb: dict) -> None:
     if data.startswith("exit:"):
         zone = data.split(":", 1)[1]
         if zone in exits.layout()["zones"]:
-            notify.send_text(chat_id, exits.exit_text(zone, exits.Gates(repo).flat()))
+            _send_exit(chat_id, zone)
         return
     desk = _desk_for_chat(chat_id)
     if not desk or not data.startswith("confirm:"):

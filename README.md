@@ -89,22 +89,40 @@ volunteers for a minor). Before this it was a dead end.
 
 ### Map and exit gates
 
-"Which exit gate do I use?" is a constant question at the mela. The answer comes from the
-organisers, not from straight-line distance: each zone in `backend/data/zones.json` has
-the gate the organisers want people to use, a walk time and a hint ("follow the loudspeaker
-poles to the bus stand"). The river, one-way routes and crowd control decide the right gate.
+"Which exit gate do I use?" is a constant question at the mela. The organisers pick the gate:
+each zone in `backend/data/zones.json` has the gate they want people to use and a hint
+("head for the bus stand"). The **way there** is a real walking route: Dijkstra's shortest
+path over the walkway network in `backend/data/walkways.json` (`backend/shared/routes.py`;
+the same code in TypeScript runs mock mode). Walk times come from route length at a slow
+crowd pace (50 m/min), and the route is drawn on the map as a blue line along the lanes.
+
+The walkway network in the repo is **dummy data**: real streets around Gangasagar from
+OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), with demo towers and gates snapped
+onto them. Before a pilot, replace it with the organisers' walkways (barricaded lanes,
+one-way paths: an edge `[a, b, 1]` is walkable from a to b only), then run
+`python scripts/sync_policies.py`.
 
 - **`/exit`** (public, no login): tap your tower, or "Use my location". The phone works out
   the nearest tower itself; the location is never sent or stored. The last answer is kept on
   the phone for when the network drops.
 - **Gate switch** (control room, Cedar `set-gate-status-control-room`, admin only): mark a
-  gate open, crowded or closed on `/map`. A closed gate sends people to the nearest open one
-  ("about N min", an estimate); a crowded one keeps the assignment and offers an alternative.
+  gate open, crowded or closed on `/map`. A closed gate sends people to the quickest open
+  gate by walking route; a crowded one keeps the assignment and offers an alternative.
   Every change is in the audit log.
+- **Crossing switch** (same Cedar right, `POST /checkpoints/{id}`): block a crossing on
+  `/map` (crush, barricade) and every route goes round it ("🚧 Bus road crossing is blocked,
+  so this route goes round it"). If no way to the gate is left, people are sent to the next
+  reachable gate. Blocked crossings show on the public map; changes are audited and posted
+  to the updates channel with the towers affected.
+- **Open in Google Maps** on `/exit`: a walking-directions link to the gate, for people who
+  prefer it. The page says plainly that Google Maps doesn't know mela barricades or blocked
+  crossings, and the blue line does.
 - **Telegram `/map`** (anyone, also `/exit`, `/start`): tower buttons, a button that opens
   `/exit`, or share a location in a private chat. The location is used once to pick the
-  tower and is not stored or logged.
-- **Live gate updates channel** (optional, `GateChannelId`): every gate change is posted to a
+  tower and is not stored or logged. The answer gives the walk time and the landmarks on the
+  way ("Via: Bus road crossing"), then the gate as a **map pin** (Telegram `sendVenue`) that
+  opens in the phone's maps app.
+- **Live gate updates channel** (optional, `GateChannelId`): every gate or crossing change is posted to a
   public Telegram channel ("⛔ Gate 2 closed. Tower 3 → use Gate 1…"). Anyone can join it; the
   bot stores nothing about who reads it. `/exit` and the bot's `/map` menu link to it. Posts
   only when the status actually changes.

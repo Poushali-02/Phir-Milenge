@@ -18,15 +18,15 @@ export function DrawnMap({ layers }: { layers: MapLayers }) {
   const everywhere = (searching.ALL ?? 0) > 0;
   const count = (id: string) => layers.counts?.[id];
 
-  const route = layers.highlightZone && layers.highlightGate && ZONES[layers.highlightZone] && GATES[layers.highlightGate]
-    ? [xy(ZONES[layers.highlightZone]), xy(GATES[layers.highlightGate])] : null;
+  const route = layers.route && layers.route.length > 1
+    ? layers.route.map(([lng, lat]) => xy({ lat, lng }).join(",")).join(" ") : null;
 
   return (
     <svg className="drawn-map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Mela map: towers, hotspots, desks and exit gates">
       <rect width={W} height={H} fill="#f4efe3" />
       <path d={`M0 ${seaY} Q ${W / 4} ${seaY - 8} ${W / 2} ${seaY} T ${W} ${seaY} V ${H} H 0 Z`} fill="#cfe3ef" />
       <text x={W / 2} y={H - 10} textAnchor="middle" className="sea">Sea (Bay of Bengal)</text>
-      {route && <line x1={route[0][0]} y1={route[0][1]} x2={route[1][0]} y2={route[1][1]} className="route" />}
+      {route && <polyline points={route} className="route" fill="none" />}
 
       {Object.entries(GATES).map(([id, g]) => {
         const [x, y] = xy(g), st = layers.gates?.[id] ?? "open", hl = layers.highlightGate === id;

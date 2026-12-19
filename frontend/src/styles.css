@@ -81,7 +81,7 @@ td.bad, strong.bad { color: var(--bad); }
 .drawn-map .small { font-size: 9px; fill: #b3261e; font-weight: 700; }
 .drawn-map .cnt { font-size: 9px; fill: #333; } .drawn-map .cnt.bad { fill: #b3261e; font-weight: 700; }
 .drawn-map .badge-search { font-size: 10px; font-weight: 700; fill: #b3261e; }
-.drawn-map .route { stroke: #111; stroke-width: 2.5; stroke-dasharray: 6 4; }
+.drawn-map .route { stroke: #1d4ed8; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
 .map-box { position: relative; width: 100%; border-radius: 10px; overflow: hidden; margin: 8px 0; border: 1px solid var(--line); }
 .map-box > div { height: 100%; }
 /* Keep the app's big-button style off the map's own controls. */
@@ -109,3 +109,5 @@ td.bad, strong.bad { color: var(--bad); }
 .mk-gate { color: #fff; border: none; border-radius: 3px; }
 .mk-hot { background: #1f4d80; color: #fff; border: none; border-radius: 3px; } .mk-hot.bad { background: #b3261e; }
 .mk-desk { border-color: #1d7a46; color: #1d7a46; border-radius: 2px; }
+.gmaps { display: inline-block; margin-top: 4px; font-weight: 600; }
+p.small { font-size: .8rem; margin-top: 2px; }

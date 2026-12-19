@@ -590,6 +590,7 @@ Resources:
         Coverage: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /coverage } }
         Map: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /map } }
         Gate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/gates/{gate_id}" } }
+        Checkpoint: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/checkpoints/{checkpoint_id}" } }
 
   SearchTickFunction:
     Type: AWS::Serverless::Function

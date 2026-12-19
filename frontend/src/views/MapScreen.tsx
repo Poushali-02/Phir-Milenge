@@ -5,6 +5,7 @@ import { Card, ErrorBox, errMsg } from "../components/ui";
 import { MapLegend } from "../map/DrawnMap";
 import { MelaMap, type PlaceExtra } from "../map/MelaMap";
 import { GATE_COLOR, type GateStatus } from "../map/types";
+import { CHECKPOINTS } from "../routes";
 import { GATES, placeName, zoneOf } from "../zones";
 
 type SAlert = { alert_id: string; name?: string; description: string; urgent: boolean; zone?: string; zones: string[]; me_searching: boolean };
@@ -13,6 +14,7 @@ type MapData = {
   places: { id: string; on_duty: number }[];
   searching_zones: Record<string, number>;
   gates: Record<string, { status: GateStatus; note: string; updated_at: number | null }>;
+  checkpoints?: Record<string, { status: "open" | "blocked"; note: string; updated_at: number | null }>;
   my_location: string | null;
 };
 
@@ -65,6 +67,7 @@ export function MapScreen({ user, go }: { user: User; go: (p: string) => void })
     searching: data.searching_zones,
     gates: Object.fromEntries(Object.entries(data.gates).map(([g, v]) => [g, v.status])),
     me: data.my_location,
+    checkpoints: Object.fromEntries(Object.entries(data.checkpoints ?? {}).map(([c, v]) => [c, v.status])),
   }), [data]);
 
   const empty = data?.places.filter((p) => p.on_duty === 0).length ?? 0;
@@ -82,6 +85,7 @@ export function MapScreen({ user, go }: { user: User; go: (p: string) => void })
             Numbers are volunteers checked in at each place; {empty} places have nobody. Refreshes every 15 s.
           </p>
           <GateBoard gates={data.gates} admin={user.role === "admin"} onDone={load} />
+          <CheckpointBoard cps={data.checkpoints ?? {}} admin={user.role === "admin"} onDone={load} />
         </>
       ) : !err && <p className="muted">Loading…</p>}
     </>
@@ -106,6 +110,36 @@ function GateBoard({ gates, admin, onDone }: { gates: MapData["gates"]; admin: b
             {admin && (
               <span className="seg gate-seg">
                 {(["open", "crowded", "closed"] as GateStatus[]).map((s) => (
+                  <button key={s} className={st === s ? "on" : ""} onClick={() => set(id, s)}>{s}</button>
+                ))}
+              </span>
+            )}
+          </div>
+        );
+      })}
+      <ErrorBox error={err} />
+    </Card>
+  );
+}
+
+function CheckpointBoard({ cps, admin, onDone }: { cps: NonNullable<MapData["checkpoints"]>; admin: boolean; onDone: () => void }) {
+  const [err, setErr] = useState<string | null>(null);
+  async function set(id: string, status: "open" | "blocked") {
+    setErr(null);
+    try { await api("POST", `/checkpoints/${id}`, { status }); onDone(); } catch (e) { setErr(errMsg(e)); }
+  }
+  return (
+    <Card title="Crossings">
+      <p className="muted">Block a crossing (crush, barricade) and every walking route goes round it.{admin ? "" : " The control room sets these."}</p>
+      {Object.entries(CHECKPOINTS).map(([id, c]) => {
+        const st = cps[id]?.status ?? "open";
+        return (
+          <div key={id} className="gate-row">
+            <span className="gate-dot" style={{ background: st === "blocked" ? "#b3261e" : "#1d7a46" }} />
+            <strong>{c.name}</strong> <span className="muted">{st}</span>
+            {admin && (
+              <span className="seg gate-seg">
+                {(["open", "blocked"] as const).map((s) => (
                   <button key={s} className={st === s ? "on" : ""} onClick={() => set(id, s)}>{s}</button>
                 ))}
               </span>

@@ -6,9 +6,11 @@ import { MelaMap } from "../map/MelaMap";
 import type { GateStatus } from "../map/types";
 import { GATES, ZONES, nearestZone } from "../zones";
 
-type Exit = { gate: string | null; walk_min?: number; hint: string; status: GateStatus; assigned: boolean; estimated?: boolean;
+type Exit = { gate: string | null; walk_min?: number; hint: string; status: GateStatus; assigned: boolean;
+  route?: [number, number][]; via?: string[]; detour?: string;
   alternative?: { gate: string; walk_min: number; status: GateStatus } };
-type Exits = { updates_channel?: string | null; gates: Record<string, { name: string; status: GateStatus; note: string }>; zones: Record<string, { name: string; exit: Exit | null }> };
+type Exits = { updates_channel?: string | null; checkpoints?: Record<string, { status: "open" | "blocked" }>;
+  gates: Record<string, { name: string; status: GateStatus; note: string; lat?: number; lng?: number }>; zones: Record<string, { name: string; exit: Exit | null }> };
 
 const CACHE = "pm-exits";
 const FAR_M = 2500;
@@ -69,14 +71,20 @@ export function ExitPage() {
       {zone && data && (
         exit?.gate ? (
           <Card tone={exit.status === "open" ? "ok" : "warn"} title={<>Go to {gateName(exit.gate)}</>}>
-            <p className="huge">{exit.estimated ? "about " : ""}{exit.walk_min} min walk</p>
+            <p className="huge">{exit.walk_min} min walk</p>
+            {exit.detour && <p><strong>🚧 {exit.detour}</strong></p>}
             <p>{exit.hint}</p>
-            {exit.status === "crowded" && <p><strong>This gate is crowded.</strong>{exit.alternative && <> {gateName(exit.alternative.gate)} is about {exit.alternative.walk_min} min away.</>}</p>}
+            {exit.via?.length ? <p>Via: {exit.via.join(" → ")}. Follow the blue line on the map.</p> : <p>Follow the blue line on the map.</p>}
+            {exit.status === "crowded" && <p><strong>This gate is crowded.</strong>{exit.alternative && <> {gateName(exit.alternative.gate)} is {exit.alternative.walk_min} min away.</>}</p>}
             {data.gates[exit.gate]?.note && <p className="muted">Control room: {data.gates[exit.gate].note}</p>}
+            <a className="gmaps" href={`https://www.google.com/maps/dir/?api=1&destination=${GATES[exit.gate].lat},${GATES[exit.gate].lng}&travelmode=walking`}
+              target="_blank" rel="noreferrer">Open in Google Maps ↗</a>
+            <p className="muted small">Google Maps doesn't know the mela barricades or closed crossings. The blue line here does.</p>
           </Card>
         ) : <Card tone="bad"><p>{exit?.hint ?? "No exit information for this tower."}</p></Card>
       )}
-      {data && <MelaMap height={340} layers={{ gates: Object.fromEntries(Object.entries(data.gates).map(([g, v]) => [g, v.status])), highlightZone: zone, highlightGate: exit?.gate ?? null }} />}
+      {data && <MelaMap height={340} layers={{ gates: Object.fromEntries(Object.entries(data.gates).map(([g, v]) => [g, v.status])), highlightZone: zone, highlightGate: exit?.gate ?? null, route: exit?.route ?? null,
+        checkpoints: data.checkpoints ? Object.fromEntries(Object.entries(data.checkpoints).filter(([, v]) => v.status === "blocked").map(([k, v]) => [k, v.status])) : undefined }} />}
       <MapLegend />
       {data?.updates_channel && (
         <p><a href={`https://t.me/${data.updates_channel.slice(1)}`} target="_blank" rel="noreferrer">🔔 Live gate updates on Telegram: {data.updates_channel}</a></p>
