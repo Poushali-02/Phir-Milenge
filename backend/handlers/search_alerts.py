@@ -12,6 +12,8 @@ Routes
   POST /alerts/{alert_id}/found                "Found them": details to prefill the found-person form
   GET  /alerts/desk                            this desk's alerts (admin: every desk) with progress
   GET  /coverage                               volunteers on duty per zone and hotspot (desk, admin)
+  GET  /map                                    staff map: on-duty counts, zones with open searches, gates
+  POST /gates/{gate_id}                        {"status": "open" | "crowded" | "closed", "note"}  control room
 
 Step Functions
   tick_handler({"alert_id": ...}) -> {"done": bool}
@@ -22,7 +24,7 @@ import os
 
 import boto3
 
-from shared import authz, db, http, search
+from shared import authz, db, exits, http, search
 from shared.audit import AuditLog
 
 repo = db.Repo()
@@ -207,6 +209,30 @@ def coverage(event: dict):
     return 200, {"places": svc.coverage()}
 
 
+def staff_map(event: dict):
+    vol = http.volunteer(event)
+    http.require(authz.authorize(vol.principal, "ViewMap", authz.uid("DutyRoster", "global"),
+                                 vol.entities() + [authz.singleton("DutyRoster")]), "view the map")
+    searching: dict[str, int] = {}
+    for a in svc.desk_alerts(None):          # counts per zone only: no names on the map
+        if svc.is_open(a):
+            for z in a["zones"]:
+                searching[z] = searching.get(z, 0) + 1
+    d = svc.get_duty(vol.id)
+    return 200, {"places": svc.coverage(), "searching_zones": searching,
+                 "gates": exits.Gates(repo).statuses(), "my_location": d["location"] if d else None}
+
+
+def set_gate(event: dict):
+    vol = http.volunteer(event)
+    http.require(authz.authorize(vol.principal, "SetGateStatus", authz.uid("GateBoard", "global"),
+                                 vol.entities() + [authz.singleton("GateBoard")]), "change gate status")
+    b = http.body(event)
+    r = exits.Gates(repo).set(http.path(event, "gate_id"), str(b.get("status", "")), b.get("note", ""), vol.id)
+    audit.append(vol.id, "SetGateStatus", r["gate_id"], {"status": r["status"]})
+    return 200, r
+
+
 ROUTES = {
     "GET /zones": zones,
     "GET /duty": get_duty,
@@ -219,6 +245,8 @@ ROUTES = {
     "POST /alerts/{alert_id}/found": found,
     "GET /alerts/desk": desk_alerts,
     "GET /coverage": coverage,
+    "GET /map": staff_map,
+    "POST /gates/{gate_id}": set_gate,
 }
 
 

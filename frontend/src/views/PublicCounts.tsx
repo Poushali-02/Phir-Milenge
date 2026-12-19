@@ -19,6 +19,7 @@ export function PublicCounts() {
       <p>Matched: {c.matched}</p>
       <p>Reunited: {c.reunited}</p>
       <p>Waiting: {c.waiting}</p>
+      <p><a href="/exit">Which exit gate should I use? →</a></p>
       <small>All photos and records are deleted after {c.retention_days} days.</small>
     </main>
   );

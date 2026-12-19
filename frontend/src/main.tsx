@@ -5,15 +5,18 @@ import { config } from "./config";
 import { ClusterIntake } from "./views/ClusterIntake";
 import { Control } from "./views/Control";
 import { ControlRoom } from "./views/ControlRoom";
+import { ExitPage } from "./views/ExitPage";
 import { FoundIntake } from "./views/FoundIntake";
 import { Ishaara } from "./views/Ishaara";
 import { Login } from "./views/Login";
+import { MapScreen } from "./views/MapScreen";
 import { Privacy } from "./views/Privacy";
 import { PublicCounts } from "./views/PublicCounts";
 import { QrScanner } from "./views/QrScanner";
 import { Queue } from "./views/Queue";
 import { Search } from "./views/Search";
 import { StatusPage } from "./views/StatusPage";
+import "./tw.css";
 import "./styles.css";
 
 type Screen = { path: string; label: string; roles: Role[]; render: (u: User, go: (p: string) => void) => JSX.Element };
@@ -23,6 +26,7 @@ const SCREENS: Screen[] = [
   { path: "/queue", label: "Verify", roles: ["desk"], render: (u) => <Queue user={u} /> },
   { path: "/search", label: "Active searches", roles: ["field", "desk"], render: (_, go) => <Search go={go} /> },
   { path: "/control", label: "Search status", roles: ["desk", "admin"], render: (u) => <Control user={u} /> },
+  { path: "/map", label: "Map", roles: ["field", "desk", "admin"], render: (u) => <MapScreen user={u} /> },
   { path: "/scan", label: "Scan band", roles: ["field", "desk"], render: (_, go) => <QrScanner go={go} /> },
   { path: "/found", label: "Found person", roles: ["field", "desk"], render: () => <FoundIntake /> },
   { path: "/ishaara", label: "Ishaara", roles: ["field", "desk"], render: () => <Ishaara /> },
@@ -49,6 +53,7 @@ function App() {
   const status = path.match(/^\/status\/([0-9a-f]+)$/);
   if (status) return <StatusPage token={status[1]} />;
   if (path === "/board") return <PublicCounts />;
+  if (path === "/exit") return <ExitPage />;
 
   if (user === undefined) return <p className="muted pad">Loading…</p>;
   if (!user) return <main className="wrap"><Header /><Login onSignedIn={(u) => { setUser(u); go(home(u)); }} /></main>;

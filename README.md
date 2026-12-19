@@ -54,6 +54,8 @@ and Munni's band code is `QR-11111111-2222-4333-8444-555555555555`.
 | Privacy & audit (live Cedar deny test, retention, hash chain) | desk, admin | `/privacy` |
 | Family status link (no login) | family | `/status/<token>` |
 | Public counts | anyone | `/board` |
+| Nearest exit gate (no login) | anyone | `/exit` |
+| Map: volunteers on duty, searches, gates, desks | field, desk, admin | `/map` |
 
 ### Active search and hotspots
 
@@ -84,6 +86,39 @@ stops and the control room is asked to follow up with police.
 **Escalated handover.** If the family doesn't come in time or three wrong codes are typed, the
 pair now stays on the desk as "Handover escalated" with **Send a new pickup code** (two
 volunteers for a minor). Before this it was a dead end.
+
+### Map and exit gates
+
+"Which exit gate do I use?" is a constant question at the mela. The answer comes from the
+organisers, not from straight-line distance: each zone in `backend/data/zones.json` has
+the gate the organisers want people to use, a walk time and a hint ("follow the loudspeaker
+poles to the bus stand"). The river, one-way routes and crowd control decide the right gate.
+
+- **`/exit`** (public, no login): tap your tower, or "Use my location". The phone works out
+  the nearest tower itself; the location is never sent or stored. The last answer is kept on
+  the phone for when the network drops.
+- **Gate switch** (control room, Cedar `set-gate-status-control-room`, admin only): mark a
+  gate open, crowded or closed on `/map`. A closed gate sends people to the nearest open one
+  ("about N min", an estimate); a crowded one keeps the assignment and offers an alternative.
+  Every change is in the audit log.
+- **Telegram `/map`** (anyone, also `/exit`, `/start`): tower buttons, a button that opens
+  `/exit`, or share a location in a private chat. The location is used once to pick the
+  tower and is not stored or logged.
+- **Staff `/map`**: how many volunteers are checked in at each zone and hotspot (from duty
+  check-in, never GPS), which zones an open search reaches (counts only, no names), gates
+  and help desks.
+
+The map is [mapcn](https://mapcn.dev) (MIT, MapLibre GL) in
+`frontend/src/components/ui/map.tsx`. The basemap is CARTO's free tiles by default
+(© OpenStreetMap contributors, © CARTO). With `VITE_MAP_API_KEY` set it uses Amazon Location
+instead (see AWS setup). Temporary mela gates, towers and desks are not on any basemap, so
+they always come from our own layout. "Simple (offline)" draws the layout without tiles, and
+is used automatically when the phone is offline or the basemap fails.
+
+The positions in `zones.json` are **dummy** points near the south of Sagar Island. Replace
+them with the organisers' real gates, towers and walk times before a pilot.
+
+GPS tracking of volunteers stays out of scope (privacy, battery, patchy network at the mela).
 
 ### Languages
 

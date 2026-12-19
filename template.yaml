@@ -11,6 +11,11 @@ Parameters:
     AllowedValues: ["true", "false"]
     Default: "true"
     Description: true = 30 s handover timeouts for live demos; false = 30 min.
+  EnableRealMap:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Create an Amazon Location API key (map tiles only, locked to FrontendUrl) for the staff map's real basemap. Off = drawn map only.
   EnableBedrock:
     Type: String
     AllowedValues: ["true", "false"]
@@ -69,6 +74,8 @@ Parameters:
 Conditions:
   IsDemo: !Equals [!Ref DemoMode, "true"]
   HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+  HasRealMap: !Equals [!Ref EnableRealMap, "true"]
+  HasFrontendUrl: !Not [!Equals [!Ref FrontendUrl, "*"]]
 
 Globals:
   Function:
@@ -576,6 +583,8 @@ Resources:
         Found: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/alerts/{alert_id}/found" } }
         DeskAlerts: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /alerts/desk } }
         Coverage: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /coverage } }
+        Map: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /map } }
+        Gate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/gates/{gate_id}" } }
 
   SearchTickFunction:
     Type: AWS::Serverless::Function
@@ -623,6 +632,9 @@ Resources:
         Status:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/public/status/{token}", Auth: { Authorizer: NONE } }
+        Exits:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /public/exits, Auth: { Authorizer: NONE } }
         Audit: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /privacy/audit } }
         DenyTest: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /privacy/deny-test } }
         ControlRoomRecords: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /control-room/records } }
@@ -788,7 +800,26 @@ Resources:
         - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100 }
           Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
 
+  # Browser key for map tiles only (the key value is public by design; it can only fetch tiles,
+  # only from FrontendUrl). Read it with:
+  #   aws location describe-key --key-name <stack>-map --region ap-south-1 --profile phir
+  MapApiKey:
+    Type: AWS::Location::APIKey
+    Condition: HasRealMap
+    Properties:
+      KeyName: !Sub "${AWS::StackName}-map"
+      Description: Phir Milenge staff map tiles
+      NoExpiry: true
+      Restrictions:
+        AllowActions: ["geo-maps:*"]
+        AllowResources: [!Sub "arn:aws:geo-maps:${AWS::Region}::provider/default"]
+        AllowReferers: !If [HasFrontendUrl, [!Sub "${FrontendUrl}/*"], !Ref "AWS::NoValue"]
+
 Outputs:
+  MapApiKeyName:
+    Condition: HasRealMap
+    Description: Run `aws location describe-key --key-name <this>` and put the Key value in Amplify as VITE_MAP_API_KEY
+    Value: !Ref MapApiKey
   Region:
     Value: !Ref AWS::Region
   HttpApiUrl:

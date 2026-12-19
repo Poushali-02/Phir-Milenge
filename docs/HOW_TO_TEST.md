@@ -75,6 +75,14 @@ Once approved, AWS Step Functions starts the handover (`DemoMode="true"` = 5 min
 5. Phone → **Found them** → record consent → **Send for matching**. The pair appears in `desk1`'s Verify queue with source `search_alert`; the alert disappears from the phone.
 6. Leave a second alert with nobody searching: after about 1 min it widens to Towers 3 and 5, then to every zone and the control-room group.
 
+### 7. Map and exit gates (needs this branch deployed)
+1. Open `/exit` on a phone with no login → tap **Tower 4** → "Go to Gate 2 (bus road), 11 min walk".
+2. Sign in as the **admin** → **Map** → under **Exit gates** tap **closed** for Gate 2.
+3. Back on `/exit` (refreshes every 30 s, or reload) → Tower 4 now says Gate 2 is closed, walk to Gate 3.
+4. Telegram: send `/map` to the bot from any account → tap **Tower 4** → same answer. Or share a location (📎 → Location): the bot replies with the nearest tower's gate.
+5. As a field volunteer, check in at *Bus stand* → **Map** shows 1 on duty there, ringed.
+6. Set Gate 2 back to **open** when done.
+
 ---
 
 ## Option B: Test Offline in Local Mock Mode (No AWS Needed)
@@ -88,3 +96,4 @@ Open `http://localhost:5173`.
 - **Status page:** `http://localhost:5173/status/905a905a905a905a905a905a`
 - **Demo QR band code:** `QR-11111111-2222-4333-8444-555555555555`
 - Use **Reset demo data** on the sign-in screen to reset `localStorage`.
+- Public exit page: `http://localhost:5173/exit`. Sign in as **Ravi** → **Map** to open or close gates; Telegram `/map` needs the deployed bot.

@@ -196,3 +196,15 @@ when {
 @id("read-control-room-admin")
 permit (principal, action == Action::"ReadControlRoom", resource)
 when { principal.role == "admin" };
+
+// ---------------------------------------------------------------- map and exit gates
+// The staff map shows places and how many volunteers are checked in at each
+// (counts from duty check-in, never GPS). Only the control room opens or closes gates.
+
+@id("view-map-staff")
+permit (principal, action == Action::"ViewMap", resource)
+when { ["field", "desk", "admin"].contains(principal.role) };
+
+@id("set-gate-status-control-room")
+permit (principal, action == Action::"SetGateStatus", resource)
+when { principal.role == "admin" };
