@@ -149,9 +149,16 @@ sam deploy --profile phir --parameter-overrides `
   TelegramWebhookSecret="<WEBHOOK>" `
   DeskChatIds='{"desk-A":"-100111","desk-B":"-100222"}' `
   ControlRoomChatId="-100333" `
+  ZoneChatIds='{"T1":"-100444","T4":"-100555"}' `
   AlertEmail="<team email>" `
   DemoMode="true"
 ```
+
+`ZoneChatIds` is optional (default `{}`): one Telegram group per zone in
+`backend/data/zones.json`, for volunteers who have the app closed. Leave it out and alerts
+still show in the app. Before a real pilot, replace the demo zones and hotspots in
+`backend/data/zones.json` with the real towers and places, then run
+`python scripts/sync_policies.py` (it copies the file to the frontend too).
 
 First deploy takes about 5 minutes. Afterwards:
 
@@ -249,7 +256,9 @@ Things only a live run can confirm (not tested locally):
 
 ## 13. Demo day and teardown
 
-- Keep `DemoMode="true"`: handover reminders after 30 s and escalation after 60 s.
+- Keep `DemoMode="true"`: handover reminder after 5 min and escalation after 10 min; search
+  alerts widen after 2 and 5 min (half that for children and elderly), hotspot offers expire
+  after 45 s, the alert loop ticks every 15 s.
 - Switch to `DemoMode="false"` (30 min) for any real pilot.
 - To remove everything **(deletes resources and data)**: empty the bucket, then
 

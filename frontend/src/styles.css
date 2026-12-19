@@ -68,3 +68,8 @@ table { width: 100%; border-collapse: collapse; font-size: .9rem; } th, td { tex
 .status-alert { background: #ffd400; color: #000; padding: 18px; font-weight: 800; border: 4px solid #000; }
 li.st-handover_pending span, li.st-reunited span { color: var(--ok); }
 li.st-missing span { color: var(--bad); }
+.coverage { width: 100%; border-collapse: collapse; margin: 6px 0 20px; }
+.coverage td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.coverage td:last-child { text-align: right; font-weight: 700; width: 4em; }
+.coverage tr.zone td:first-child { font-weight: 700; }
+td.bad, strong.bad { color: var(--bad); }

@@ -58,12 +58,22 @@ This guide walks teammates through testing the end-to-end reunification flow, tw
 ---
 
 ### 5. Telegram Handover & Escalation Check
-Once approved, AWS Step Functions starts the handover (`DemoMode="true"` = 30 s timers):
+Once approved, AWS Step Functions starts the handover (`DemoMode="true"` = 5 min timers):
 
 1. **Personal Telegram (Family):** Receives *"Rohan Das is waiting at desk desk-A. Go there and say this pickup code to the volunteer: XXXX"*.
 2. **`Desk-A PHIR MILENGE` group:** Receives *"Handover PAIR-...: family is on the way"* with a **Confirm handover** button.
 3. **Complete reunion:** Tap **Confirm handover** in `Desk-A PHIR MILENGE`, then reply in the group with the **4-digit pickup code**. The bot confirms `"Handover confirmed."` and marks the person **Reunited**.
-   - *(Optional timeout test: If nobody confirms within **30 seconds**, `Desk-A` receives a reminder with a fresh code. After **60 seconds** total, `Control Room- PHIR MILENGE` receives an `ESCALATION` alert.)*
+   - *(Optional timeout test: If nobody confirms within **5 minutes**, `Desk-A` receives a reminder with a fresh code. After **10 minutes** total, `Control Room- PHIR MILENGE` receives an `ESCALATION` alert and the pair shows as **Handover escalated** in Verify. Tap **Send a new pickup code** (both desk volunteers for a minor) to start again.)*
+
+---
+
+### 6. Active search (needs this branch deployed)
+1. Sign in as a **field** volunteer on a phone → **Active searches** → check in at *Bus stand*.
+2. As `desk1`, create a family with a missing member: **Last seen near** = *Tower 4*, 10 min ago, tick the photo-sharing box.
+3. Within 15 s the phone shows the person and a **Check Bus stand** job. Tap **I'll go**, then **I'm searching**, then **Show photo**.
+4. `desk1` → **Search status** shows the alert, 1 searching, and which hotspots nobody covers.
+5. Phone → **Found them** → record consent → **Send for matching**. The pair appears in `desk1`'s Verify queue with source `search_alert`; the alert disappears from the phone.
+6. Leave a second alert with nobody searching: after about 1 min it widens to Towers 3 and 5, then to every zone and the control-room group.
 
 ---
 

@@ -22,7 +22,8 @@ def pair_entities(repo: db.Repo, pair: dict) -> list[dict]:
         ents.append(authz.cluster(cid, meta["desk_id"]))
         ents.append(authz.node(pid, cid, node.get("age"), node.get("consent_recorded", False)))
     ents.append(authz.candidate_pair(pair["pair_id"], pair["desk_id"], pair["missing_node"],
-                                     pair["found_node"], pair["status"], pair.get("approvers", [])))
+                                     pair["found_node"], pair["status"], pair.get("approvers", []),
+                                     pair.get("restarters", [])))
     # same node on both sides (QR band) would duplicate entities
     seen, out = set(), []
     for e in ents:

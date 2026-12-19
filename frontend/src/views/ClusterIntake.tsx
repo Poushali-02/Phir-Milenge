@@ -7,17 +7,24 @@ import { QR } from "../components/QR";
 import { Badge, Card, ErrorBox, errMsg } from "../components/ui";
 import type { Recording } from "../media";
 import { DISTRICTS } from "../districts";
+import { ZONES } from "../zones";
 
-type Member = { name: string; age: string; gender: string; marks: string; district: string; status: "missing" | "safe"; with_band: boolean };
+type Member = {
+  name: string; age: string; gender: string; marks: string; district: string; status: "missing" | "safe"; with_band: boolean;
+  last_seen_zone: string; last_seen_minutes_ago: string; share_photo: boolean;
+};
 type Created = {
   cluster_id: string;
   deduplicated: boolean;
   nodes: { person_id: string; name: string; status: string; qr_token?: string }[];
+  search_alerts?: string[];
   status_link: string;
   telegram_link: string | null;
 };
 
-const blank = (status: Member["status"]): Member => ({ name: "", age: "", gender: "", marks: "", district: "", status, with_band: false });
+const blank = (status: Member["status"]): Member => ({
+  name: "", age: "", gender: "", marks: "", district: "", status, with_band: false, last_seen_zone: "", last_seen_minutes_ago: "", share_photo: false,
+});
 
 export function ClusterIntake({ user }: { user: User }) {
   const [mode, setMode] = useState<"preventive" | "reactive">("reactive");
@@ -36,7 +43,10 @@ export function ClusterIntake({ user }: { user: User }) {
       const res = await api<Created>("POST", "/clusters", {
         mode,
         anchor_contact: anchor,
-        members: members.filter((m) => m.name.trim()).map((m) => ({ ...m, age: m.age ? Number(m.age) : null })),
+        members: members.filter((m) => m.name.trim()).map((m) => ({
+          ...m, age: m.age ? Number(m.age) : null,
+          last_seen_minutes_ago: m.last_seen_minutes_ago ? Number(m.last_seen_minutes_ago) : null,
+        })),
       });
       setCreated(res);
     } catch (e) {
@@ -83,6 +93,20 @@ export function ClusterIntake({ user }: { user: User }) {
             <label className="check"><input type="checkbox" checked={m.with_band} onChange={(e) => set(i, { with_band: e.target.checked })} /> Give a QR band</label>
             {members.length > 1 && <button className="link" onClick={() => setMembers((ms) => ms.filter((_, j) => j !== i))}>Remove</button>}
           </div>
+          {m.status === "missing" && (
+            <div className="grid">
+              <label>Last seen near<select value={m.last_seen_zone} onChange={(e) => set(i, { last_seen_zone: e.target.value })}>
+                <option value="">Don't know (alert every zone)</option>
+                {Object.entries(ZONES).map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
+              </select></label>
+              <label>How long ago (min)<input value={m.last_seen_minutes_ago} inputMode="numeric"
+                onChange={(e) => set(i, { last_seen_minutes_ago: e.target.value.replace(/\D/g, "") })} /></label>
+            </div>
+          )}
+          {m.status === "missing" && (
+            <label className="check"><input type="checkbox" checked={m.share_photo} onChange={(e) => set(i, { share_photo: e.target.checked })} />
+              Family agrees volunteers searching nearby may see the photo (shown 2 min at a time, never sent to Telegram)</label>
+          )}
           {m.age !== "" && Number(m.age) < 18 && <p className="muted">Minor: any match will need two volunteers to approve.</p>}
         </Card>
       ))}

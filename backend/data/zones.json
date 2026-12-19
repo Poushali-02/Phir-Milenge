@@ -1,0 +1,20 @@
+{
+  "_note": "DEMO LAYOUT. Replace with the real loudspeaker towers / sectors and the places lost people turn up. Ids must match [A-Za-z0-9-]. A volunteer checks in to a zone or to a hotspot; alerts widen from the last-seen zone to its neighbours, then to every zone.",
+  "zones": {
+    "T1": {"name": "Tower 1", "neighbours": ["T2"]},
+    "T2": {"name": "Tower 2", "neighbours": ["T1", "T3"]},
+    "T3": {"name": "Tower 3", "neighbours": ["T2", "T4"]},
+    "T4": {"name": "Tower 4", "neighbours": ["T3", "T5"]},
+    "T5": {"name": "Tower 5", "neighbours": ["T4", "T6"]},
+    "T6": {"name": "Tower 6", "neighbours": ["T5"]}
+  },
+  "hotspots": {
+    "H-ghat": {"name": "Main ghat steps", "zone": "T1"},
+    "H-temple": {"name": "Temple gate", "zone": "T2"},
+    "H-market": {"name": "Market lane sweet shop", "zone": "T3"},
+    "H-bus": {"name": "Bus stand", "zone": "T4"},
+    "H-police-4": {"name": "Police booth near T4", "zone": "T4"},
+    "H-food": {"name": "Food stall area", "zone": "T5"},
+    "H-jetty": {"name": "Jetty / ferry point", "zone": "T6"}
+  }
+}

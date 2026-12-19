@@ -126,6 +126,9 @@ class NewMember:
     district: str = ""
     village: str = ""
     gender: str = ""
+    last_seen_zone: str = ""          # zone id from data/zones.json, "" = unknown
+    last_seen_at: int | None = None   # epoch seconds
+    share_photo: bool = False         # family agreed: searching volunteers may see the photo
 
 
 # ---------------------------------------------------------------- repository
@@ -229,6 +232,8 @@ class Repo:
             "cluster_id": cid, "person_id": pid, "name": m.name, "age": m.age,
             "marks": m.marks, "gender": m.gender, "district": m.district, "village": m.village,
             "status": m.status, "consent_recorded": False,
+            "last_seen_zone": m.last_seen_zone or None, "last_seen_at": m.last_seen_at,
+            "share_photo": m.share_photo,
             "created_at": ts, "updated_at": ts, "expires_at": exp,
         }
         if m.with_band:
@@ -401,6 +406,32 @@ class Repo:
         )
         return _clean(r["Attributes"])
 
+    def add_restart_approval(self, pair_id: str, volunteer_id: str) -> dict:
+        """Like add_approval, for restarting an escalated handover."""
+        r = self.table.update_item(
+            Key={"PK": f"PAIR#{pair_id}", "SK": "META"},
+            UpdateExpression="SET restarters = list_append(if_not_exists(restarters, :empty), :v)",
+            ConditionExpression="#s = :e AND (attribute_not_exists(restarters) OR NOT contains(restarters, :vid))",
+            ExpressionAttributeNames={"#s": "status"},
+            ExpressionAttributeValues={":v": [volunteer_id], ":vid": volunteer_id, ":e": "escalated",
+                                       ":empty": []},
+            ReturnValues="ALL_NEW",
+        )
+        return _clean(r["Attributes"])
+
+    def restart_pair(self, pair_id: str) -> dict:
+        """escalated -> handover_pending with a clean slate; bumps the restart counter."""
+        r = self.table.update_item(
+            Key={"PK": f"PAIR#{pair_id}", "SK": "META"},
+            UpdateExpression="SET #s = :h, code_attempts = :z, restarts = if_not_exists(restarts, :z) + :one"
+                             " REMOVE restarters, task_token, pickup_hash",
+            ConditionExpression="#s = :e",
+            ExpressionAttributeNames={"#s": "status"},
+            ExpressionAttributeValues={":h": "handover_pending", ":e": "escalated", ":z": 0, ":one": 1},
+            ReturnValues="ALL_NEW",
+        )
+        return _clean(r["Attributes"])
+
     def set_pair_status(self, pair_id: str, expected: str, new: str, **extra: Any) -> dict:
         names = {"#s": "status"}
         values: dict[str, Any] = {":new": new, ":exp": expected}
@@ -409,8 +440,9 @@ class Repo:
             names[f"#e{i}"] = k
             values[f":e{i}"] = v
             sets.append(f"#e{i} = :e{i}")
-        # Pairs stay in the desk queue while the desk still has work: review, then pickup code.
-        remove = " REMOVE gsi1pk, gsi1sk" if new not in ("pending_review", "handover_pending") else ""
+        # Pairs stay in the desk queue while the desk still has work: review, pickup code,
+        # or restarting a handover that escalated.
+        remove = " REMOVE gsi1pk, gsi1sk" if new not in ("pending_review", "handover_pending", "escalated") else ""
         r = self.table.update_item(
             Key={"PK": f"PAIR#{pair_id}", "SK": "META"},
             UpdateExpression="SET " + ", ".join(sets) + remove,

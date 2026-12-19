@@ -31,11 +31,11 @@ class Volunteer:
     def principal(self) -> dict:
         return authz.uid("Volunteer", self.id)
 
-    def entities(self) -> list[dict]:
+    def entities(self, duty_zone: str | None = None) -> list[dict]:
         return [
             authz.camp(self.camp_id),
             authz.desk(self.desk_id, self.camp_id),
-            authz.volunteer(self.id, self.desk_id, self.role),
+            authz.volunteer(self.id, self.desk_id, self.role, duty_zone),
         ]
 
 

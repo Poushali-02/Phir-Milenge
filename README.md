@@ -16,6 +16,8 @@ consent, two-person approval for minors, repeat-voting and deletion.
 | `backend/shared/` | `db.py` single-table DynamoDB, `authz.py` Cedar, `audit.py` hash chain, `matcher.py` rapidfuzz districts + Devanagari/Bengali transliteration, `ishaara.py` 90 s repeat voting, `pickup.py` HMAC pickup codes |
 | `backend/handlers/` | One Lambda per file (routes listed in each docstring) |
 | `backend/statemachines/handover.asl.json` | Task-token handover: notify → remind → escalate, capped retries |
+| `backend/statemachines/search_alert.asl.json` | Search-alert loop: tick → wait, until reunited or timed out |
+| `backend/shared/search.py`, `backend/data/zones.json` | Active search: duty check-in, widening alerts, hotspot jobs. `zones.json` is a **demo layout**: replace it with the real towers and hotspots |
 | `backend/data/districts_in.json` | WB 23, Jharkhand 24, Odisha 30, Bihar 38, UP 75 districts + aliases |
 | `template.yaml` | AWS SAM: everything, new-account safe |
 | `frontend/` | React + Vite + TS PWA: volunteer screens, family status link, public board |
@@ -44,12 +46,44 @@ and Munni's band code is `QR-11111111-2222-4333-8444-555555555555`.
 |---|---|---|
 | Family intake (ticket, QR bands, consent then photo) | desk | `/intake` |
 | Verification queue (side by side, approve/reject, pickup code) | desk | `/queue` |
+| Active searches (check in, missing people near you, hotspot checks, "Found them") | field, desk | `/search` |
+| Search status (how each search is going, who is on duty where) | desk, admin | `/control` |
 | Scan band (camera or typed code) | field, desk | `/scan` |
 | Found person (consent clip, photo, voice note) | field, desk | `/found` |
 | Ishaara tower listener (live Transcribe streaming in Bengali, Hindi or English) | field, desk | `/ishaara` |
 | Privacy & audit (live Cedar deny test, retention, hash chain) | desk, admin | `/privacy` |
 | Family status link (no login) | family | `/status/<token>` |
 | Public counts | anyone | `/board` |
+
+### Active search and hotspots
+
+Before this, volunteers only reacted: someone had to bring the lost person to a desk.
+Now a missing report starts a search.
+
+1. **Duty check-in.** A volunteer picks the zone or hotspot they are at (`/search`). It lasts
+   12 hours. Only checked-in volunteers see alerts, and only for zones the alert has reached
+   (Cedar `view-search-alert-in-duty-zone`).
+2. **Alert.** Intake asks where and how long ago the person was last seen. The alert goes to
+   that zone, then neighbouring zones after 10 min, then every zone and the control room after
+   30 min. Children under 14, people 60+ and unknown ages widen twice as fast.
+3. **Escalate early.** If nobody taps "I'm searching" for 5 min after a widening, it widens
+   now. At "every zone" with still nobody searching, the control room is told once.
+4. **Hotspots.** Ghat steps, bus stand, a big shop and similar places each become a job,
+   offered to one volunteer at a time: at the hotspot, then in its zone, then next door. No
+   answer in 2 min moves it on. Nobody free means it is marked uncovered and the control room
+   is asked to send someone or phone the post.
+5. **Found them** pre-fills the found-person form. The desk still verifies (two volunteers for
+   a minor) and the pickup code still decides the handover.
+
+Privacy: Telegram zone groups (`ZoneChatIds`) get a description only, never a name or photo.
+The photo is shown in the app only if the family agreed at intake, only to a volunteer who
+tapped "I'm searching", as a 2-minute link. The alert disappears the moment a match is being
+checked, and comes back if the desk says "Not the same". After 6 hours the automatic search
+stops and the control room is asked to follow up with police.
+
+**Escalated handover.** If the family doesn't come in time or three wrong codes are typed, the
+pair now stays on the desk as "Handover escalated" with **Send a new pickup code** (two
+volunteers for a minor). Before this it was a dead end.
 
 ### Languages
 
@@ -78,6 +112,10 @@ See [docs/AWS_SETUP.md](docs/AWS_SETUP.md). Nothing deploys without you running 
 | Stop duplicate tickets | `ANCHOR#<sha256(phone)>` conditional put |
 | Family status link | `STATUSLINK#<token>` |
 | Audit chain | `AUDIT#main`, `SK=SEQ#<n>` |
+| Who is on duty in a zone | GSI `StatusIndex`, `gsi1pk=DUTYZONE#<zone>` (item `DUTY#<vol>`, 12 h) |
+| Alerts reaching my zone | GSI `StatusIndex`, `gsi1pk=ALERTZONE#<zone>` and `ALERTZONE#ALL`, urgent first |
+| Hotspot jobs offered to me | GSI `StatusIndex`, `gsi1pk=JOBFOR#<vol>` (sparse) |
+| A desk's open alerts | GSI `StatusIndex`, `gsi1pk=ALERTS#open`, `gsi1sk` begins with `<desk>#` |
 
 Cluster status is derived from member statuses: `REGISTERED`, `OPEN`,
 `PARTIALLY_RESOLVED`, `RESOLVED`. Alerts stay on until `RESOLVED`.

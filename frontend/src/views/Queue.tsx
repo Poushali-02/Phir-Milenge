@@ -38,6 +38,7 @@ export function Queue({ user }: { user: User }) {
 
   const pending = items.filter((i): i is Pair => i.type === "PAIR" && i.status === "pending_review");
   const handovers = items.filter((i): i is Pair => i.type === "PAIR" && i.status === "handover_pending");
+  const escalated = items.filter((i): i is Pair => i.type === "PAIR" && i.status === "escalated");
   const leads = items.filter((i): i is Lead => i.type === "LEAD");
 
   return (
@@ -45,9 +46,10 @@ export function Queue({ user }: { user: User }) {
       <h1>Verification queue <small>desk {user.deskId}</small></h1>
       <ErrorBox error={err} />
       {notices.slice(0, 3).map((n, i) => <Card key={i} tone="warn">📢 {n.text}</Card>)}
+      {escalated.map((p) => <Escalated key={p.pair_id} pair={p} onDone={load} />)}
       {handovers.map((p) => <Handover key={p.pair_id} pair={p} onDone={load} />)}
       {leads.map((l) => <LeadCard key={l.lead_id} lead={l} onDone={load} />)}
-      {pending.length === 0 && handovers.length === 0 && leads.length === 0 && <p className="muted">Nothing waiting. Refreshes every few seconds.</p>}
+      {pending.length === 0 && handovers.length === 0 && escalated.length === 0 && leads.length === 0 && <p className="muted">Nothing waiting. Refreshes every few seconds.</p>}
       {pending.map((p) => <PairCard key={p.pair_id} pair={p} me={user} onDone={load} />)}
     </>
   );
@@ -143,6 +145,28 @@ function Handover({ pair, onDone }: { pair: Pair; onDone: () => void }) {
           <ErrorBox error={err} />
         </>
       )}
+    </Card>
+  );
+}
+
+function Escalated({ pair, onDone }: { pair: Pair & { restart_approvals?: number; locked?: boolean }; onDone: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  async function restart() {
+    setErr(null);
+    try {
+      const r = await api<{ status: string; needs?: string }>("POST", `/pairs/${pair.pair_id}/restart`);
+      if (r.needs) setMsg(`Agreed. ${r.needs}`);
+      else { setMsg("New pickup code sent to the family."); setTimeout(onDone, 1200); }
+    } catch (e) { setErr(errMsg(e)); }
+  }
+  return (
+    <Card tone="bad" title={<>Handover escalated: {pair.missing.name ?? pair.missing.person_id} <Badge tone="bad">{pair.missing.cluster_id}</Badge></>}>
+      <p>{pair.locked ? "Three wrong pickup codes were entered." : "The family did not come in time."} The control room was told.
+        Keep the person safe at the desk. When the family is here or reachable, send a fresh code.</p>
+      {(pair.restart_approvals ?? 0) > 0 && !msg && <p className="muted">{pair.restart_approvals} volunteer agreed; a minor needs two different volunteers.</p>}
+      {msg ? <p>{msg}</p> : <button className="big" onClick={restart}>Send a new pickup code</button>}
+      <ErrorBox error={err} />
     </Card>
   );
 }

@@ -1,0 +1,32 @@
+{
+  "Comment": "Phir Milenge search alert: tick every ${AlertTickSeconds} s (widen zones, offer hotspot jobs, escalate) until the person is reunited, the alert ends or it times out. The Lambda decides; this only loops. Retries are capped and a failed tick ends the run (CloudWatch alarm).",
+  "StartAt": "Tick",
+  "States": {
+    "Tick": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "${SearchTickFunctionArn}", "Payload": {"alert_id.$": "$.alert_id"}},
+      "ResultSelector": {"done.$": "$.Payload.done"},
+      "ResultPath": "$.tick",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"], "MaxAttempts": 2, "IntervalSeconds": 2, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "TickFailed"}],
+      "Next": "Done?"
+    },
+    "Done?": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.tick.done", "BooleanEquals": true, "Next": "Finished"}],
+      "Default": "Wait"
+    },
+    "Wait": {
+      "Type": "Wait",
+      "Seconds": ${AlertTickSeconds},
+      "Next": "Tick"
+    },
+    "Finished": {"Type": "Succeed"},
+    "TickFailed": {
+      "Type": "Fail",
+      "Error": "SearchTickFailed",
+      "Cause": "A search-alert tick failed twice; the alert stays visible but stops widening. See CloudWatch."
+    }
+  }
+}

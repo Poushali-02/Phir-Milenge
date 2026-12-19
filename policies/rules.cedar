@@ -103,3 +103,91 @@ when {
 @id("view-audit")
 permit (principal, action == Action::"ViewAudit", resource)
 when { ["desk", "admin"].contains(principal.role) };
+
+// ---------------------------------------------------------------- restart an escalated handover
+// Escalated = the family did not come in time, or 3 wrong pickup codes. The desk
+// can send a fresh code; for a minor two different volunteers must agree, because
+// wrong codes may mean someone else is trying to claim the child.
+
+@id("approve-restart-own-desk")
+permit (principal, action == Action::"ApproveRestart", resource)
+when {
+  principal.role == "desk" &&
+  resource.desk == principal.desk &&
+  resource.status == "escalated"
+};
+
+@id("forbid-double-restart-approval")
+forbid (principal, action == Action::"ApproveRestart", resource)
+when { resource has first_restarter && resource.first_restarter == principal };
+
+@id("restart-handover-own-desk")
+permit (principal, action == Action::"RestartHandover", resource)
+when {
+  principal.role == "desk" &&
+  resource.desk == principal.desk &&
+  resource.status == "escalated" &&
+  resource has first_restarter
+};
+
+@id("forbid-minor-restart-without-two")
+forbid (principal, action == Action::"RestartHandover", resource)
+when {
+  (resource.missing_node.age < 18 || resource.found_node.age < 18) &&
+  !(resource has first_restarter &&
+    resource has second_restarter &&
+    resource.first_restarter != resource.second_restarter)
+};
+
+// ---------------------------------------------------------------- active search
+// Volunteers see a missing person's description only while on duty in a zone the
+// alert has reached, and only while the person is still missing. No browsing:
+// there is no action that lists every missing person or every face.
+
+@id("check-in-volunteers")
+permit (principal, action == Action::"CheckIn", resource)
+when { ["field", "desk"].contains(principal.role) };
+
+@id("view-coverage")
+permit (principal, action == Action::"ViewCoverage", resource)
+when { ["desk", "admin"].contains(principal.role) };
+
+@id("view-search-alert-in-duty-zone")
+permit (principal, action in [Action::"ViewSearchAlert", Action::"JoinSearch"], resource)
+when {
+  ["field", "desk"].contains(principal.role) &&
+  principal has duty_zone &&
+  resource.open &&
+  (resource.zones.contains(principal.duty_zone) || resource.zones.contains("ALL"))
+};
+
+// The photo only after "I'm searching", same zone rule.
+@id("view-search-photo-while-searching")
+permit (principal, action == Action::"ViewSearchPhoto", resource)
+when {
+  ["field", "desk"].contains(principal.role) &&
+  principal has duty_zone &&
+  resource.open &&
+  context.searching &&
+  (resource.zones.contains(principal.duty_zone) || resource.zones.contains("ALL"))
+};
+
+// The family must have agreed to show the photo to searching volunteers.
+@id("forbid-search-photo-without-sharing-consent")
+forbid (principal, action == Action::"ViewSearchPhoto", resource)
+unless { resource.photo_shared };
+
+@id("view-search-status-own-desk")
+permit (principal, action == Action::"ViewSearchStatus", resource)
+when {
+  (principal.role == "desk" && resource.desk == principal.desk) ||
+  principal.role == "admin"
+};
+
+@id("respond-own-search-job")
+permit (principal, action == Action::"RespondSearchJob", resource)
+when {
+  resource has offered_to &&
+  resource.offered_to == principal &&
+  resource.alert.open
+};

@@ -15,6 +15,7 @@ entity Desk {
 entity Volunteer in [Desk] {
   desk: Desk,
   role: String,
+  duty_zone?: String,
 };
 
 // A family_cluster_id. desk = the desk that owns the family's ticket.
@@ -30,7 +31,7 @@ entity Node in [Cluster] {
 };
 
 // A proposed match (from QR band, Rekognition, Ishaara or a typed search).
-// status: "pending_review" | "handover_pending" | "rejected" | "reunited"
+// status: "pending_review" | "handover_pending" | "escalated" | "rejected" | "reunited"
 entity CandidatePair {
   desk: Desk,
   missing_node: Node,
@@ -38,6 +39,8 @@ entity CandidatePair {
   status: String,
   first_approver?: Volunteer,
   second_approver?: Volunteer,
+  first_restarter?: Volunteer,
+  second_restarter?: Volunteer,
 };
 
 entity FaceCollection;
@@ -62,3 +65,35 @@ action ViewClusterContext appliesTo {
 };
 
 action ViewAudit appliesTo { principal: Volunteer, resource: AuditLog };
+
+// ---------------------------------------------------------------- active search
+// A volunteer's duty_zone comes from their own check-in (DUTY# item), set by code.
+// SearchAlert: one missing person's description sent to volunteers in `zones`
+// ("ALL" = every zone). open = the person is still missing right now.
+entity SearchAlert {
+  desk: Desk,
+  zones: Set<String>,
+  open: Bool,
+  photo_shared: Bool,
+};
+
+// "Go and check this hotspot" for one alert, offered to one volunteer at a time.
+entity SearchJob {
+  alert: SearchAlert,
+  status: String,
+  offered_to?: Volunteer,
+};
+
+entity DutyRoster;
+
+action CheckIn, ViewCoverage appliesTo { principal: Volunteer, resource: DutyRoster };
+action ViewSearchAlert, JoinSearch, ViewSearchStatus appliesTo { principal: Volunteer, resource: SearchAlert };
+action ViewSearchPhoto appliesTo {
+  principal: Volunteer,
+  resource: SearchAlert,
+  context: { searching: Bool },
+};
+action RespondSearchJob appliesTo { principal: Volunteer, resource: SearchJob };
+
+// Restarting an escalated handover: like approval, a minor needs two volunteers.
+action ApproveRestart, RestartHandover appliesTo { principal: Volunteer, resource: CandidatePair };

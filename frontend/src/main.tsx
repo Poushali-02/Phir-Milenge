@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { currentUser, signOut, type Role, type User } from "./auth";
 import { config } from "./config";
 import { ClusterIntake } from "./views/ClusterIntake";
+import { Control } from "./views/Control";
 import { FoundIntake } from "./views/FoundIntake";
 import { Ishaara } from "./views/Ishaara";
 import { Login } from "./views/Login";
@@ -10,6 +11,7 @@ import { Privacy } from "./views/Privacy";
 import { PublicCounts } from "./views/PublicCounts";
 import { QrScanner } from "./views/QrScanner";
 import { Queue } from "./views/Queue";
+import { Search } from "./views/Search";
 import { StatusPage } from "./views/StatusPage";
 import "./styles.css";
 
@@ -18,6 +20,8 @@ type Screen = { path: string; label: string; roles: Role[]; render: (u: User, go
 const SCREENS: Screen[] = [
   { path: "/intake", label: "Family intake", roles: ["desk"], render: (u) => <ClusterIntake user={u} /> },
   { path: "/queue", label: "Verify", roles: ["desk"], render: (u) => <Queue user={u} /> },
+  { path: "/search", label: "Active searches", roles: ["field", "desk"], render: (_, go) => <Search go={go} /> },
+  { path: "/control", label: "Search status", roles: ["desk", "admin"], render: (u) => <Control user={u} /> },
   { path: "/scan", label: "Scan band", roles: ["field", "desk"], render: (_, go) => <QrScanner go={go} /> },
   { path: "/found", label: "Found person", roles: ["field", "desk"], render: () => <FoundIntake /> },
   { path: "/ishaara", label: "Ishaara", roles: ["field", "desk"], render: () => <Ishaara /> },
@@ -64,7 +68,7 @@ function App() {
   );
 }
 
-const home = (u: User) => SCREENS.find((s) => s.roles.includes(u.role))?.path ?? "/";
+const home = (u: User) => (u.role === "field" ? "/search" : SCREENS.find((s) => s.roles.includes(u.role))?.path ?? "/");
 
 function Header({ user, onSignOut }: { user?: User; onSignOut?: () => void }) {
   return (

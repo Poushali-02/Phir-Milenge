@@ -5,6 +5,8 @@ Routes
   POST /pairs/{pair_id}/decision       {"decision": "same" | "not_same"}
   GET  /pairs/{pair_id}/context        ViewClusterContext: the rest of the family, audit-logged
   POST /pairs/{pair_id}/confirm        {"code": "1234"}  desk types the family's pickup code
+  POST /pairs/{pair_id}/restart        escalated handover (family late / 3 wrong codes): send a fresh code;
+                                       a minor needs two different volunteers
   POST /leads/{lead_id}/ack            clear an Ishaara lead from the queue
 """
 from __future__ import annotations
@@ -63,6 +65,8 @@ def queue(event: dict):
         out.append({"pair_id": item["pair_id"], "type": "PAIR", "status": item["status"],
                     "source": item["source"],
                     "score": item.get("score"), "approvers": len(item.get("approvers", [])),
+                    "restart_approvals": len(item.get("restarters", [])),
+                    "locked": int(item.get("code_attempts", 0)) >= 3,
                     "missing": _side(item["missing_cluster"], item["missing_node"]),
                     "found": _side(item["found_cluster"], item["found_node"]),
                     "created_at": item["created_at"]})
@@ -132,6 +136,29 @@ def confirm(event: dict):
     return (200 if r["ok"] else 409), r
 
 
+def restart(event: dict):
+    vol = http.volunteer(event)
+    pair = repo.get_pair(http.path(event, "pair_id"))
+    _authorize_pair(vol, pair, "ApproveRestart", "restart (not escalated, not your desk, or you already agreed)")
+    try:
+        pair = repo.add_restart_approval(pair["pair_id"], vol.id)
+    except ClientError:
+        raise http.HttpError(409, "this handover is not escalated, or you already agreed")
+    audit.append(vol.id, "ApproveRestart", pair["pair_id"], {"approvals": len(pair["restarters"])})
+    ents = vol.entities() + handover.pair_entities(repo, pair)
+    if not authz.authorize(vol.principal, "RestartHandover", authz.uid("CandidatePair", pair["pair_id"]), ents).allowed:
+        return 200, {"status": "escalated", "restart_approvals": len(pair["restarters"]),
+                     "needs": "a second volunteer must also agree (minor or age unknown)"}
+    try:
+        pair = repo.restart_pair(pair["pair_id"])
+    except ClientError:
+        return 409, {"status": "already restarted by another volunteer"}
+    sfn.start_execution(stateMachineArn=STATE_MACHINE_ARN, name=f"{pair['pair_id']}-r{pair['restarts']}",
+                        input=json.dumps({"pair_id": pair["pair_id"]}))
+    audit.append(vol.id, "RestartHandover", pair["pair_id"], {"restart": pair["restarts"]})
+    return 200, {"status": "handover_pending", "restarts": pair["restarts"]}
+
+
 def ack_lead(event: dict):
     """Desk has acted on an Ishaara lead: take it off the queue (kept for audit until TTL)."""
     vol = http.volunteer(event)
@@ -153,6 +180,7 @@ ROUTES = {
     "POST /pairs/{pair_id}/decision": decision,
     "GET /pairs/{pair_id}/context": context,
     "POST /pairs/{pair_id}/confirm": confirm,
+    "POST /pairs/{pair_id}/restart": restart,
 }
 
 
