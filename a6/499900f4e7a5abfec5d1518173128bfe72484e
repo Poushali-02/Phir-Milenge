@@ -1,0 +1,311 @@
+README.md
+  s_41f4727943d2ce::t_ab518cfb72af49 19-20,49-50,58-87
+  s_41f4727943d2ce::t_3643c5eece65dd 115-118
+backend/data/zones.json
+  s_41f4727943d2ce::t_2234fc36470424 1-20
+backend/handlers/cluster_intake.py
+  s_41f4727943d2ce::t_db4b00160e6f55 12,18,25-26,45-49,51,73,84,90-109,132
+backend/handlers/intake_found.py
+  s_41f4727943d2ce::t_e7b12e48d4a5f4 23,109-110,149-175
+backend/handlers/search_alerts.py
+  s_41f4727943d2ce::t_3e39b55d5d081d 1-239
+backend/handlers/verify_pair.py
+  s_41f4727943d2ce::t_862467f4fb508c 8-9,68-69,139-161,183
+backend/policies/rules.cedar
+  s_41f4727943d2ce::t_cf5909a670ec3e 106-193
+backend/policies/schema.cedarschema
+  s_41f4727943d2ce::t_cf5909a670ec3e 18,34,42-43,68-99
+backend/shared/authz.py
+  s_41f4727943d2ce::t_6d701324f8fabc 58-62,85,98-102,106-119
+backend/shared/db.py
+  s_41f4727943d2ce::t_0fbaca72977420 129-131,235-236,409-434,443-445
+backend/shared/handover.py
+  s_41f4727943d2ce::t_0fbaca72977420 25-26
+backend/shared/http.py
+  s_41f4727943d2ce::t_6d701324f8fabc 34,38
+backend/shared/search.py
+  s_41f4727943d2ce::t_cb32b659ccaa7e 1-185,187-188,190-531
+  s_41f4727943d2ce::t_cf5909a670ec3e 186,189
+backend/statemachines/handover.asl.json
+  s_41f4727943d2ce::t_7cc1d23b24e7ee 2
+backend/statemachines/search_alert.asl.json
+  s_41f4727943d2ce::t_f850beeca8cc73 1-32
+docs/AWS_SETUP.md
+  s_41f4727943d2ce::t_ab518cfb72af49 152,157-162,259-261
+docs/HOW_TO_TEST.md
+  s_41f4727943d2ce::t_ab518cfb72af49 61,66-76
+frontend/src/data/zones.json
+  s_41f4727943d2ce::t_f04ff81956c7d3 1-20
+frontend/src/main.tsx
+  s_41f4727943d2ce::t_23e77195504ac2 6,14,23-24,71
+frontend/src/mock.ts
+  s_41f4727943d2ce::t_3a0ae4ff5c814a 9,11-15,17-18,27-28,56-59,109-267,275-276,287-289,335-344,359-362,364,383,401-406,476
+frontend/src/styles.css
+  s_41f4727943d2ce::t_9249a506a97459 71-75
+frontend/src/views/ClusterIntake.tsx
+  s_41f4727943d2ce::t_23e77195504ac2 10,12-15,20,25-27,46-49,96-109
+frontend/src/views/Control.tsx
+  s_41f4727943d2ce::t_9249a506a97459 1-56
+frontend/src/views/FoundIntake.tsx
+  s_41f4727943d2ce::t_23e77195504ac2 15-22,24,29-32,74,76,78-79,94-95
+frontend/src/views/Queue.tsx
+  s_41f4727943d2ce::t_23e77195504ac2 41,49,52,152-173
+frontend/src/views/Search.tsx
+  s_41f4727943d2ce::t_23e77195504ac2 1-140
+frontend/src/zones.ts
+  s_41f4727943d2ce::t_0426c5d422345a 1-15,17
+  s_41f4727943d2ce::t_9249a506a97459 16
+frontend/tsconfig.json
+  s_41f4727943d2ce::t_0426c5d422345a 10-11
+policies/rules.cedar
+  s_41f4727943d2ce::t_0e2c5f5022aa25 106-193
+policies/schema.cedarschema
+  s_41f4727943d2ce::t_0e2c5f5022aa25 18,34,42-43,68-99
+scripts/sync_policies.py
+  s_41f4727943d2ce::t_f04ff81956c7d3 1-2,4,15-18
+template.yaml
+  s_41f4727943d2ce::t_7cc1d23b24e7ee 52-55,97,380-382,385,510,557-598,674,716-745
+tests/test_search.py
+  s_41f4727943d2ce::t_439f6adb46792f 1-419
+  s_41f4727943d2ce::t_ad0b5d2403a004 420-429
+  s_41f4727943d2ce::t_f04ff81956c7d3 430-436
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "3.9.1",
+  "base_commit_sha": "a6499900f4e7a5abfec5d1518173128bfe72484e",
+  "branch": "feat/search-alerts-hotspots",
+  "prompts": {
+    "s_41f4727943d2ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74163287-14a5-47b0-9635-037e30ea8a98",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:cdaf5221ff8d90e419d8d83e61c4946926e4d648010de202c2b5fd56dd745f94",
+      "total_additions": 2338,
+      "total_deletions": 54,
+      "accepted_lines": 2328,
+      "overriden_lines": 0
+    }
+  },
+  "sessions": {
+    "s_41f4727943d2ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74163287-14a5-47b0-9635-037e30ea8a98",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:cdaf5221ff8d90e419d8d83e61c4946926e4d648010de202c2b5fd56dd745f94",
+      "stats": {
+        "total_additions": 2338,
+        "total_deletions": 54,
+        "accepted_lines": 2328,
+        "overriden_lines": 0,
+        "files": {
+          "README.md": {
+            "total_additions": 38,
+            "total_deletions": 0,
+            "accepted_lines": 38,
+            "overriden_lines": 0
+          },
+          "backend/data/zones.json": {
+            "total_additions": 20,
+            "total_deletions": 0,
+            "accepted_lines": 20,
+            "overriden_lines": 0
+          },
+          "backend/handlers/cluster_intake.py": {
+            "total_additions": 33,
+            "total_deletions": 1,
+            "accepted_lines": 33,
+            "overriden_lines": 0
+          },
+          "backend/handlers/intake_found.py": {
+            "total_additions": 30,
+            "total_deletions": 2,
+            "accepted_lines": 30,
+            "overriden_lines": 0
+          },
+          "backend/handlers/search_alerts.py": {
+            "total_additions": 239,
+            "total_deletions": 0,
+            "accepted_lines": 239,
+            "overriden_lines": 0
+          },
+          "backend/handlers/verify_pair.py": {
+            "total_additions": 28,
+            "total_deletions": 0,
+            "accepted_lines": 28,
+            "overriden_lines": 0
+          },
+          "backend/policies/rules.cedar": {
+            "total_additions": 88,
+            "total_deletions": 0,
+            "accepted_lines": 88,
+            "overriden_lines": 0
+          },
+          "backend/policies/schema.cedarschema": {
+            "total_additions": 36,
+            "total_deletions": 1,
+            "accepted_lines": 36,
+            "overriden_lines": 0
+          },
+          "backend/shared/authz.py": {
+            "total_additions": 25,
+            "total_deletions": 6,
+            "accepted_lines": 25,
+            "overriden_lines": 0
+          },
+          "backend/shared/db.py": {
+            "total_additions": 34,
+            "total_deletions": 2,
+            "accepted_lines": 34,
+            "overriden_lines": 0
+          },
+          "backend/shared/handover.py": {
+            "total_additions": 2,
+            "total_deletions": 1,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          },
+          "backend/shared/http.py": {
+            "total_additions": 2,
+            "total_deletions": 2,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          },
+          "backend/shared/search.py": {
+            "total_additions": 533,
+            "total_deletions": 2,
+            "accepted_lines": 531,
+            "overriden_lines": 0
+          },
+          "backend/statemachines/handover.asl.json": {
+            "total_additions": 1,
+            "total_deletions": 1,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "backend/statemachines/search_alert.asl.json": {
+            "total_additions": 32,
+            "total_deletions": 0,
+            "accepted_lines": 32,
+            "overriden_lines": 0
+          },
+          "docs/AWS_SETUP.md": {
+            "total_additions": 10,
+            "total_deletions": 1,
+            "accepted_lines": 10,
+            "overriden_lines": 0
+          },
+          "docs/HOW_TO_TEST.md": {
+            "total_additions": 12,
+            "total_deletions": 2,
+            "accepted_lines": 12,
+            "overriden_lines": 0
+          },
+          "frontend/src/data/zones.json": {
+            "total_additions": 20,
+            "total_deletions": 0,
+            "accepted_lines": 20,
+            "overriden_lines": 0
+          },
+          "frontend/src/main.tsx": {
+            "total_additions": 5,
+            "total_deletions": 1,
+            "accepted_lines": 5,
+            "overriden_lines": 0
+          },
+          "frontend/src/mock.ts": {
+            "total_additions": 202,
+            "total_deletions": 10,
+            "accepted_lines": 201,
+            "overriden_lines": 0
+          },
+          "frontend/src/styles.css": {
+            "total_additions": 5,
+            "total_deletions": 0,
+            "accepted_lines": 5,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/ClusterIntake.tsx": {
+            "total_additions": 28,
+            "total_deletions": 4,
+            "accepted_lines": 27,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Control.tsx": {
+            "total_additions": 56,
+            "total_deletions": 0,
+            "accepted_lines": 56,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/FoundIntake.tsx": {
+            "total_additions": 19,
+            "total_deletions": 6,
+            "accepted_lines": 19,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Queue.tsx": {
+            "total_additions": 25,
+            "total_deletions": 1,
+            "accepted_lines": 25,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/Search.tsx": {
+            "total_additions": 141,
+            "total_deletions": 1,
+            "accepted_lines": 140,
+            "overriden_lines": 0
+          },
+          "frontend/src/zones.ts": {
+            "total_additions": 18,
+            "total_deletions": 1,
+            "accepted_lines": 17,
+            "overriden_lines": 0
+          },
+          "frontend/tsconfig.json": {
+            "total_additions": 2,
+            "total_deletions": 1,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          },
+          "policies/rules.cedar": {
+            "total_additions": 88,
+            "total_deletions": 0,
+            "accepted_lines": 88,
+            "overriden_lines": 0
+          },
+          "policies/schema.cedarschema": {
+            "total_additions": 36,
+            "total_deletions": 1,
+            "accepted_lines": 36,
+            "overriden_lines": 0
+          },
+          "scripts/sync_policies.py": {
+            "total_additions": 7,
+            "total_deletions": 2,
+            "accepted_lines": 7,
+            "overriden_lines": 0
+          },
+          "template.yaml": {
+            "total_additions": 83,
+            "total_deletions": 1,
+            "accepted_lines": 83,
+            "overriden_lines": 0
+          },
+          "tests/test_search.py": {
+            "total_additions": 440,
+            "total_deletions": 4,
+            "accepted_lines": 436,
+            "overriden_lines": 0
+          }
+        }
+      }
+    }
+  },
+  "integrity": {"v":1,"commit":"a6499900f4e7a5abfec5d1518173128bfe72484e","tree":"1b953b3737b15f8a6b3ae8eb99608f93c99a1966","files":{"README.md":"1dbd3666a92766f48199ff28f7de85e00c2e4a57","backend/data/zones.json":"a473942c08ca7b866e13c2e4bdb2e7df207418d0","backend/handlers/cluster_intake.py":"b3b034488db6a96c72962149c0c8dd6f84009181","backend/handlers/intake_found.py":"4213695f9e101cc65f546c3bb71a4d9249a73dfe","backend/handlers/search_alerts.py":"6520f78253d92bb936871989b33fb3c052d52420","backend/handlers/verify_pair.py":"2c680e93f0c4b198af2a61f40c661cad9ff5dd43","backend/policies/rules.cedar":"1a6aa5c8cb70b0f1674539430a677be07bcfb691","backend/policies/schema.cedarschema":"9159eab6e04c722f8f20694e7d1dec47c3b5fc0c","backend/shared/authz.py":"106460705d80097dac953e079e4374845f3530ae","backend/shared/db.py":"5e76dc6dd844726466e1cab7df57e4839d4a4074","backend/shared/handover.py":"c334dfa4ab3808077caf5785a0d001f16a649446","backend/shared/http.py":"db41cdbbcf5fa8c9fa5040c323c90059452bd777","backend/shared/search.py":"bf58c4e7e8ad70e0364825f009b2fd2bd08986f6","backend/statemachines/handover.asl.json":"cfa7f737b5c148a94ec14cdffc88b962b90e4c0d","backend/statemachines/search_alert.asl.json":"bdb5c10ab70b7d9eff432e86a98281dcd2f31458","docs/AWS_SETUP.md":"e4a0ace284900af036ddb107e99c125f7030f9d6","docs/HOW_TO_TEST.md":"7e03e1e839e33cf7874a42658a58b5dfa895c77d","frontend/src/data/zones.json":"a473942c08ca7b866e13c2e4bdb2e7df207418d0","frontend/src/main.tsx":"5d994302d4ecb227f062260525a6526051ded3e0","frontend/src/mock.ts":"b9325bb3e16fb2e7e7f23fed676d24fae3f2bdf1","frontend/src/styles.css":"04e9c284c273531b5a167cf0d21aa2e196792af9","frontend/src/views/ClusterIntake.tsx":"6422691201f005cf35a48ae96010e5f56da9c0e5","frontend/src/views/Control.tsx":"71f314cf63a213306d896a894f219eed7b84f975","frontend/src/views/FoundIntake.tsx":"557c9d29a2288ad3f44fa0ea23f26ac8976a9451","frontend/src/views/Queue.tsx":"7e5e6498066e5380f3ab7f558579de7393dd2822","frontend/src/views/Search.tsx":"95a5de56ee9f78405a8a91b72b60080927a949f1","frontend/src/zones.ts":"8a05cf3f0710ed95e1ff826661cda998cea7d469","frontend/tsconfig.json":"242592d128b8d8f17e29b4b81544a9b93a43b7e4","policies/rules.cedar":"1a6aa5c8cb70b0f1674539430a677be07bcfb691","policies/schema.cedarschema":"9159eab6e04c722f8f20694e7d1dec47c3b5fc0c","scripts/sync_policies.py":"2e7bb57e819c90dbef8502384c12ef998ee259de","template.yaml":"915b29aa559dd2ef5a8ed0342a30cfa22c87b536","tests/test_search.py":"5a7b75a83e15899be377cc6ef3c99cb97149dedd"},"digest":"f24c559c9bce8e8f7fac7fff9f095b761b4ed591310fdb947d36acb53b1cf3b7"}
+}
