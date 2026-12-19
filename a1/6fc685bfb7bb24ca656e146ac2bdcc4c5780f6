@@ -1,0 +1,138 @@
+backend/handlers/intake_found.py
+  s_41f4727943d2ce::t_eb400b3d53f253 133,142-145,149-152,227,230
+backend/handlers/public_api.py
+  s_41f4727943d2ce::t_eb400b3d53f253 89-102,104-105
+backend/handlers/qr_scan.py
+  s_41f4727943d2ce::t_eb400b3d53f253 42,51-54
+backend/handlers/sfn_handover.py
+  s_41f4727943d2ce::t_eb400b3d53f253 84-86
+backend/handlers/telegram_webhook.py
+  s_41f4727943d2ce::t_eb400b3d53f253 23,26-27,69-84
+backend/shared/db.py
+  s_41f4727943d2ce::t_eb400b3d53f253 36,191,368-414
+backend/shared/notify.py
+  s_41f4727943d2ce::t_eb400b3d53f253 71-77
+frontend/package.json
+  s_41f4727943d2ce::t_eb400b3d53f253 21-24
+frontend/src/mock.ts
+  s_41f4727943d2ce::t_eb400b3d53f253 457-469
+frontend/src/views/ControlRoom.tsx
+  s_41f4727943d2ce::t_eb400b3d53f253 1-126
+template.yaml
+  s_41f4727943d2ce::t_eb400b3d53f253 628
+tests/test_search.py
+  s_41f4727943d2ce::t_5f3d78580a1fa4 238-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "3.9.1",
+  "base_commit_sha": "a16fc685bfb7bb24ca656e146ac2bdcc4c5780f6",
+  "branch": "feat/search-alerts-hotspots",
+  "prompts": {
+    "s_41f4727943d2ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74163287-14a5-47b0-9635-037e30ea8a98",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:e9b4a0a79504d3301f3a8fd4856663fec972ce50ead43b3af5979c64b9a3f838",
+      "total_additions": 257,
+      "total_deletions": 11,
+      "accepted_lines": 256,
+      "overriden_lines": 0
+    }
+  },
+  "sessions": {
+    "s_41f4727943d2ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74163287-14a5-47b0-9635-037e30ea8a98",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:e9b4a0a79504d3301f3a8fd4856663fec972ce50ead43b3af5979c64b9a3f838",
+      "stats": {
+        "total_additions": 257,
+        "total_deletions": 11,
+        "accepted_lines": 256,
+        "overriden_lines": 0,
+        "files": {
+          "backend/handlers/intake_found.py": {
+            "total_additions": 11,
+            "total_deletions": 4,
+            "accepted_lines": 11,
+            "overriden_lines": 0
+          },
+          "backend/handlers/public_api.py": {
+            "total_additions": 16,
+            "total_deletions": 1,
+            "accepted_lines": 16,
+            "overriden_lines": 0
+          },
+          "backend/handlers/qr_scan.py": {
+            "total_additions": 5,
+            "total_deletions": 1,
+            "accepted_lines": 5,
+            "overriden_lines": 0
+          },
+          "backend/handlers/sfn_handover.py": {
+            "total_additions": 3,
+            "total_deletions": 0,
+            "accepted_lines": 3,
+            "overriden_lines": 0
+          },
+          "backend/handlers/telegram_webhook.py": {
+            "total_additions": 19,
+            "total_deletions": 0,
+            "accepted_lines": 19,
+            "overriden_lines": 0
+          },
+          "backend/shared/db.py": {
+            "total_additions": 49,
+            "total_deletions": 2,
+            "accepted_lines": 49,
+            "overriden_lines": 0
+          },
+          "backend/shared/notify.py": {
+            "total_additions": 7,
+            "total_deletions": 0,
+            "accepted_lines": 7,
+            "overriden_lines": 0
+          },
+          "frontend/package.json": {
+            "total_additions": 4,
+            "total_deletions": 1,
+            "accepted_lines": 4,
+            "overriden_lines": 0
+          },
+          "frontend/src/mock.ts": {
+            "total_additions": 13,
+            "total_deletions": 0,
+            "accepted_lines": 13,
+            "overriden_lines": 0
+          },
+          "frontend/src/views/ControlRoom.tsx": {
+            "total_additions": 126,
+            "total_deletions": 0,
+            "accepted_lines": 126,
+            "overriden_lines": 0
+          },
+          "template.yaml": {
+            "total_additions": 1,
+            "total_deletions": 0,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "tests/test_search.py": {
+            "total_additions": 2,
+            "total_deletions": 1,
+            "accepted_lines": 2,
+            "overriden_lines": 0
+          }
+        }
+      }
+    }
+  },
+  "integrity": {"v":1,"commit":"a16fc685bfb7bb24ca656e146ac2bdcc4c5780f6","tree":"99029e537d53057ebec080294a464d06390a95ba","files":{"backend/handlers/intake_found.py":"89db68476ec8edb68f663dfbe8f7029c478a7646","backend/handlers/public_api.py":"cc3630376220e976019b8540852ac8f0f2563349","backend/handlers/qr_scan.py":"608b0a9a40c7c5a09cd97efe20f40f28623e10d5","backend/handlers/sfn_handover.py":"62890f340fba6015ae0c4403f89cc7dbb3167d88","backend/handlers/telegram_webhook.py":"f337d740c3c5a16b8d382116ae3709dbb687bd80","backend/shared/db.py":"9821a159b9191d30b24621b307bb6352d2276c0d","backend/shared/notify.py":"043f19cc1e6b0e66c0efb81f37876508f21df1da","frontend/package.json":"d1482653c59d8f86db1f7218caec10dc429e4718","frontend/src/mock.ts":"a6af1fb9d9b09b3de2f9bc3b94ff8586054cac2c","frontend/src/views/ControlRoom.tsx":"29e4384ebc5849c4483d28f971e0312c4cea94ef","template.yaml":"b2bdaa0a6c43788ef67e3be4b2d4ee385dcd7420","tests/test_search.py":"f66101d30b8b0b45b46d53cb031a3decee72cfc8"},"digest":"06073a6d62de31e44c0ce5f52c9f31b666ec1423930a01168cf5679822950ea0"}
+}
