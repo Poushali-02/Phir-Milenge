@@ -31,12 +31,14 @@ export function Privacy() {
         <p>Asks the real policy engine, as you, to do what nobody may do.</p>
         <button className="big" onClick={runDeny}>Run deny test</button>
         {deny && (
-          <table>
-            <thead><tr><th>Attempt</th><th>Decision</th></tr></thead>
-            <tbody>{deny.results.map((r) => (
-              <tr key={r.action}><td>{r.test}</td><td><Badge tone={r.decision === "DENY" ? "ok" : "bad"}>{r.decision}</Badge></td></tr>
-            ))}</tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Attempt</th><th>Decision</th></tr></thead>
+              <tbody>{deny.results.map((r) => (
+                <tr key={r.action}><td>{r.test}</td><td><Badge tone={r.decision === "DENY" ? "ok" : "bad"}>{r.decision}</Badge></td></tr>
+              ))}</tbody>
+            </table>
+          </div>
         )}
       </Card>
       {audit && (

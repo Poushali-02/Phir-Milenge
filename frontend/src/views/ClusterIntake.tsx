@@ -58,61 +58,118 @@ export function ClusterIntake({ user }: { user: User }) {
 
   if (created) return <IntakeResult created={created} onNew={() => { setCreated(null); setAnchor(""); setMembers([blank("safe"), blank("missing")]); }} />;
 
+  const renderMemberHeader = (m: Member, i: number) => (
+    <div className="member-header">
+      <h2>Member {i + 1} {m.status === "missing" && <Badge tone="bad">missing</Badge>}</h2>
+      {members.length > 1 && (
+        <button type="button" className="link danger-text" onClick={() => setMembers((ms) => ms.filter((_, j) => j !== i))}>
+          Remove
+        </button>
+      )}
+    </div>
+  );
+
+  const renderMemberFields = (m: Member, i: number) => (
+    <>
+      <div className="grid cols-4">
+        <label className="full">Name or description
+          <input value={m.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="Ramesh Mondal / elderly man" />
+        </label>
+        <label>Age
+          <input value={m.age} onChange={(e) => set(i, { age: e.target.value.replace(/\D/g, "") })} inputMode="numeric" placeholder="e.g. 42" />
+        </label>
+        <label>Gender
+          <select value={m.gender} onChange={(e) => set(i, { gender: e.target.value })}>
+            <option value="">—</option><option value="f">Female</option><option value="m">Male</option><option value="x">Other</option>
+          </select>
+        </label>
+        <label className="full">District
+          <input list="districts" value={m.district} onChange={(e) => set(i, { district: e.target.value })} placeholder="Start typing…" />
+        </label>
+      </div>
+      <label>Identifying marks / clothes
+        <input value={m.marks} onChange={(e) => set(i, { marks: e.target.value })} placeholder="white shawl, walking stick" />
+      </label>
+      <div className="check-row">
+        {mode === "reactive" && (
+          <label className="check">
+            <input type="checkbox" checked={m.status === "missing"} onChange={(e) => set(i, { status: e.target.checked ? "missing" : "safe" })} />
+            Missing now
+          </label>
+        )}
+        <label className="check">
+          <input type="checkbox" checked={m.with_band} onChange={(e) => set(i, { with_band: e.target.checked })} />
+          Give a QR band
+        </label>
+      </div>
+      {m.status === "missing" && (
+        <div className="grid">
+          <label>Last seen near
+            <select value={m.last_seen_zone} onChange={(e) => set(i, { last_seen_zone: e.target.value })}>
+              <option value="">Don't know (alert every zone)</option>
+              {Object.entries(ZONES).map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
+            </select>
+          </label>
+          <label>How long ago (min)
+            <input value={m.last_seen_minutes_ago} inputMode="numeric"
+              onChange={(e) => set(i, { last_seen_minutes_ago: e.target.value.replace(/\D/g, "") })} />
+          </label>
+        </div>
+      )}
+      {m.status === "missing" && (
+        <label className="check">
+          <input type="checkbox" checked={m.share_photo} onChange={(e) => set(i, { share_photo: e.target.checked })} />
+          Family agrees volunteers searching nearby may see the photo (shown 2 min at a time, never sent to Telegram)
+        </label>
+      )}
+      {m.age !== "" && Number(m.age) < 18 && <p className="muted">Minor: any match will need two volunteers to approve.</p>}
+    </>
+  );
+
+  const first = members[0];
+
   return (
     <>
       <h1>Family intake <small>desk {user.deskId}</small></h1>
+      <datalist id="districts">{DISTRICTS.map((d) => <option key={d} value={d} />)}</datalist>
+
       <Card>
         <div className="seg">
-          <button className={mode === "reactive" ? "on" : ""} onClick={() => setMode("reactive")}>Someone is lost now</button>
-          <button className={mode === "preventive" ? "on" : ""} onClick={() => { setMode("preventive"); setMembers((ms) => ms.map((m) => ({ ...m, status: "safe" }))); }}>
+          <button type="button" className={mode === "reactive" ? "on" : ""} onClick={() => setMode("reactive")}>
+            Someone is lost now
+          </button>
+          <button type="button" className={mode === "preventive" ? "on" : ""} onClick={() => { setMode("preventive"); setMembers((ms) => ms.map((m) => ({ ...m, status: "safe" }))); }}>
             Register before separation
           </button>
         </div>
         <label>Anchor contact (phone, or camp + tent number)
           <input value={anchor} onChange={(e) => setAnchor(e.target.value)} inputMode="tel" placeholder="98300 12345" />
         </label>
-        <p className="muted">Used only to stop duplicate tickets (stored hashed) and to reach the family.</p>
+        <p className="hint">Used only to stop duplicate tickets (stored hashed) and to reach the family.</p>
+
+        {first && (
+          <>
+            <hr className="section-divider" />
+            {renderMemberHeader(first, 0)}
+            {renderMemberFields(first, 0)}
+          </>
+        )}
       </Card>
 
-      <datalist id="districts">{DISTRICTS.map((d) => <option key={d} value={d} />)}</datalist>
-      {members.map((m, i) => (
-        <Card key={i} title={<>Member {i + 1} {m.status === "missing" ? <Badge tone="bad">missing</Badge> : <Badge tone="ok">with family</Badge>}</>}>
-          <div className="grid">
-            <label>Name or description<input value={m.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="Ramesh Mondal / elderly man" /></label>
-            <label>Age<input value={m.age} onChange={(e) => set(i, { age: e.target.value.replace(/\D/g, "") })} inputMode="numeric" /></label>
-            <label>Gender<select value={m.gender} onChange={(e) => set(i, { gender: e.target.value })}>
-              <option value="">—</option><option value="f">Female</option><option value="m">Male</option><option value="x">Other</option>
-            </select></label>
-            <label>District<input list="districts" value={m.district} onChange={(e) => set(i, { district: e.target.value })} /></label>
-          </div>
-          <label>Identifying marks / clothes<input value={m.marks} onChange={(e) => set(i, { marks: e.target.value })} placeholder="white shawl, walking stick" /></label>
-          <div className="row">
-            {mode === "reactive" && (
-              <label className="check"><input type="checkbox" checked={m.status === "missing"} onChange={(e) => set(i, { status: e.target.checked ? "missing" : "safe" })} /> Missing now</label>
-            )}
-            <label className="check"><input type="checkbox" checked={m.with_band} onChange={(e) => set(i, { with_band: e.target.checked })} /> Give a QR band</label>
-            {members.length > 1 && <button className="link" onClick={() => setMembers((ms) => ms.filter((_, j) => j !== i))}>Remove</button>}
-          </div>
-          {m.status === "missing" && (
-            <div className="grid">
-              <label>Last seen near<select value={m.last_seen_zone} onChange={(e) => set(i, { last_seen_zone: e.target.value })}>
-                <option value="">Don't know (alert every zone)</option>
-                {Object.entries(ZONES).map(([id, z]) => <option key={id} value={id}>{z.name}</option>)}
-              </select></label>
-              <label>How long ago (min)<input value={m.last_seen_minutes_ago} inputMode="numeric"
-                onChange={(e) => set(i, { last_seen_minutes_ago: e.target.value.replace(/\D/g, "") })} /></label>
-            </div>
-          )}
-          {m.status === "missing" && (
-            <label className="check"><input type="checkbox" checked={m.share_photo} onChange={(e) => set(i, { share_photo: e.target.checked })} />
-              Family agrees volunteers searching nearby may see the photo (shown 2 min at a time, never sent to Telegram)</label>
-          )}
-          {m.age !== "" && Number(m.age) < 18 && <p className="muted">Minor: any match will need two volunteers to approve.</p>}
-        </Card>
-      ))}
-      <button onClick={() => setMembers((ms) => [...ms, blank(mode === "reactive" ? "missing" : "safe")])}>+ Add member</button>
+      {members.slice(1).map((m, idx) => {
+        const i = idx + 1;
+        return (
+          <Card key={i}>
+            {renderMemberHeader(m, i)}
+            {renderMemberFields(m, i)}
+          </Card>
+        );
+      })}
+      <button type="button" className="add-member" onClick={() => setMembers((ms) => [...ms, blank(mode === "reactive" ? "missing" : "safe")])}>
+        + Add member
+      </button>
       <ErrorBox error={err} />
-      <button className="big ok" disabled={busy || !anchor.trim() || !members.some((m) => m.name.trim())} onClick={submit}>
+      <button type="button" className="big ok" disabled={busy || !anchor.trim() || !members.some((m) => m.name.trim())} onClick={submit}>
         {busy ? "Saving…" : "Create family ticket"}
       </button>
     </>

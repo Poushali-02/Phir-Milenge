@@ -12,15 +12,18 @@ export function PublicCounts() {
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
   }, []);
-  if (!c) return <p>Loading…</p>;
+  if (!c) return <main className="board-page"><p className="muted">Loading…</p></main>;
   return (
-    <main style={{ fontSize: "2rem", padding: 16 }}>
-      <p>Reported: {c.reported}</p>
-      <p>Matched: {c.matched}</p>
-      <p>Reunited: {c.reunited}</p>
-      <p>Waiting: {c.waiting}</p>
+    <main className="board-page">
+      <h1>Phir Milenge</h1>
+      <div className="board-grid">
+        <div className="board-stat"><span>Reported</span><strong>{c.reported}</strong></div>
+        <div className="board-stat"><span>Matched</span><strong>{c.matched}</strong></div>
+        <div className="board-stat ok"><span>Reunited</span><strong>{c.reunited}</strong></div>
+        <div className="board-stat warn"><span>Waiting</span><strong>{c.waiting}</strong></div>
+      </div>
       <p><a href="/exit">Which exit gate should I use? →</a></p>
-      <small>All photos and records are deleted after {c.retention_days} days.</small>
+      <p className="muted">All photos and records are deleted after {c.retention_days} days.</p>
     </main>
   );
 }
