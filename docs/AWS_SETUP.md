@@ -226,7 +226,7 @@ Volunteers cannot change their own desk (the app client can't write those attrib
 
 ## 10. Optional: Hindi custom vocabulary for Transcribe **(creates resources)**
 
-Helps Ishaara and voice notes hear district names. No CloudFormation resource
+Helps the tower listener and voice notes hear district names. No CloudFormation resource
 exists for it, so create it by CLI, then redeploy with its name.
 
 ```powershell
