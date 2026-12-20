@@ -11,7 +11,8 @@ consent, two-person approval for minors, repeat-voting and deletion.
 
 ## Architecture
 
-![Phir Milenge AWS serverless architecture in ap-south-1](docs/architecture.webp)
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/3e017e6f-0d92-4e30-b1d5-7d9c49916fed" />
+
 
 Everything is serverless and runs in one region, **ap-south-1 (Mumbai)**, defined in one
 SAM template (`template.yaml`).
