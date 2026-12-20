@@ -1,0 +1,76 @@
+README.md
+  s_8c2582443cfb76::t_7cd12dbd75928d 1,50,74,87,188,208
+  s_8c2582443cfb76::t_11fd08c8d02527 4
+  s_8c2582443cfb76::t_c670408e61487f 12-44
+docs/AWS-status.md
+  s_8c2582443cfb76::t_c2d05ea8ffe265 55
+docs/AWS_SETUP.md
+  s_8c2582443cfb76::t_c2d05ea8ffe265 229
+docs/HOW_TO_TEST.md
+  s_8c2582443cfb76::t_7cd12dbd75928d 90-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "3.9.1",
+  "base_commit_sha": "8c1d9f9ca9c67428cad7c82d268dc079c7e018d8",
+  "branch": "docs/readme-architecture",
+  "prompts": {
+    "s_8c2582443cfb76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d3dd9fb-e4bd-4b4a-83c4-e59d8d418caf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:762f1d22878827b5f1ca6e6b982d2c01b9f8986f0e776b3c07645c86de029908",
+      "total_additions": 96,
+      "total_deletions": 8,
+      "accepted_lines": 96,
+      "overriden_lines": 0
+    }
+  },
+  "sessions": {
+    "s_8c2582443cfb76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d3dd9fb-e4bd-4b4a-83c4-e59d8d418caf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Poushali Bhattacharyya <poushalibhattacharyya02@gmail.com>",
+      "messages_url": "cas:762f1d22878827b5f1ca6e6b982d2c01b9f8986f0e776b3c07645c86de029908",
+      "stats": {
+        "total_additions": 96,
+        "total_deletions": 8,
+        "accepted_lines": 96,
+        "overriden_lines": 0,
+        "files": {
+          "README.md": {
+            "total_additions": 40,
+            "total_deletions": 6,
+            "accepted_lines": 40,
+            "overriden_lines": 0
+          },
+          "docs/AWS-status.md": {
+            "total_additions": 1,
+            "total_deletions": 1,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "docs/AWS_SETUP.md": {
+            "total_additions": 1,
+            "total_deletions": 1,
+            "accepted_lines": 1,
+            "overriden_lines": 0
+          },
+          "docs/HOW_TO_TEST.md": {
+            "total_additions": 54,
+            "total_deletions": 0,
+            "accepted_lines": 54,
+            "overriden_lines": 0
+          }
+        }
+      }
+    }
+  },
+  "integrity": {"v":1,"commit":"8c1d9f9ca9c67428cad7c82d268dc079c7e018d8","tree":"68132d45d891d8a9c19ec0238f07a54e6fbab4a7","files":{"README.md":"c909c82dec347ddc570bfad89862e65a28eaf3d2","docs/AWS-status.md":"eba6b2892ac88a18da0bf725e38181deb94086f6","docs/AWS_SETUP.md":"d15993d742c32169a4f2e6a3c5a7fc82d72ccce1","docs/HOW_TO_TEST.md":"c513b624bf261a08cb7d89923fa42e3e9305dd96"},"digest":"e135b522ec4d37bf971b4eee9a605e14a273fa9d62fd209b7fadbcb85794a304"}
+}
