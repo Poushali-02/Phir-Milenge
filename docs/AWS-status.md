@@ -52,7 +52,7 @@ Created in User Pool `ap-south-1_L81cisCtZ` (all assigned `custom:desk_id=desk-A
 |---|---|---|
 | `rehodra14+desk1@gmail.com` | `desk` | Desk volunteer 1 (intake, verify, 1st minor approval) |
 | `rehodra14+desk2@gmail.com` | `desk` | Desk volunteer 2 (2nd minor approval, found intake) |
-| `rehodra14+field1@gmail.com` | `field` | Field volunteer (QR scan, found person, Ishaara) |
+| `rehodra14+field1@gmail.com` | `field` | Field volunteer (QR scan, found person, tower listener) |
 
 ---
 

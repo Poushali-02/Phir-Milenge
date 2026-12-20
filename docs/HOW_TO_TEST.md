@@ -87,6 +87,60 @@ Once approved, AWS Step Functions starts the handover (`DemoMode="true"` = 5 min
 9. As the admin, under **Crossings** tap **blocked** for *Bus road crossing*. On `/exit`, Tower 4 now says 31 min with "🚧 Bus road crossing is blocked, so this route goes round it", and the blue line goes round the red marker. Tower 1 is unchanged (22 min).
 10. Set Gate 2 back to **open** and the crossing back to **open** when done.
 
+### 8. Full story test: every feature in one run
+
+One scenario, tested start to finish. **Rohan, 16, gets separated from his mother near Tower 4.**
+Volunteers search, find him and hand him back; then the family needs a way out while a gate is
+shut and a crossing is jammed.
+
+**Stage 1: automated checks (2 min).** From the repo root: `python -m pytest -q`. Every test
+should pass. These check the rules (matching, approvals, pickup codes, search widening, gates,
+routes, Cedar permissions) without any screens.
+
+**Stage 2: rehearsal in mock mode (laptop, no AWS).** Run `npm run dev:mock` in `frontend`.
+Use **tabs in one Chrome window**: in mock mode tabs share the same data, but different
+browsers (Chrome and Brave) don't. Telegram steps can't be tried here.
+
+| Tab | Sign in as | Plays |
+|---|---|---|
+| 1 | Alice (desk, Desk A) | desk volunteer who takes the report |
+| 2 | Arjun (desk, Desk A) | second approver (Rohan is a minor) |
+| 3 | Fiona (field) | volunteer walking the grounds |
+| 4 | Ravi (admin) | control room |
+| 5 | no login, `/exit` | a pilgrim looking for the exit |
+
+**Stage 3: the real run on the live site.** Each login needs its own browser session:
+
+| Where | Who |
+|---|---|
+| Chrome, normal window | desk1 |
+| Chrome, Incognito window | desk2 |
+| Edge (or another browser) | admin (control room) |
+| Phone browser | field volunteer |
+| Phone Telegram | the mother, and later any pilgrim |
+
+**The story (same order in Stage 2 and Stage 3):**
+
+| # | Who | Do | Check |
+|---|---|---|---|
+| 1 | desk1 | Intake → *Someone is lost now* → Rohan, 16, last seen near **Tower 4**, tick photo sharing → consent and photo → mother taps the Telegram link | Family is linked in Telegram |
+| 2 | field (checked in at *Bus stand*) | A job appears within 15 s → **I'll go** → **I'm searching** → **Show photo** | desk1's **Search status** shows 1 searching |
+| 3 | field | **Map** → tap **Tower 4** → **Open alert** | Jumps to Rohan's card; 📍 shows your blue dot |
+| 4 | admin | **Map** → close **Gate 2** → block **Bus road crossing** | Channel gets two posts (if `GateChannelId` is set) |
+| 5 | pilgrim (no login) | `/exit` → **Tower 4**; Telegram `/map` → **Tower 4** | Gate 2 closed, walk to Gate 3; blue line goes round the blocked crossing; Telegram sends the same answer plus a map pin |
+| 6 | field | **Found them** → consent and photo → **Send for matching** | The pair appears in Verify |
+| 7 | desk1, then desk2 | **Verify** → **Approve** (two approvals: he's a minor) | Handover starts |
+| 8 | mother, Desk A group | Mother gets a 4-digit code → **Confirm handover** → type the code | "Handover confirmed"; Rohan shows as Reunited |
+| 9 | family (phone) | `/exit` → their tower → follow the blue line, or **Open in Google Maps** | Walking directions to the gate open |
+| 10 | admin | Set Gate 2 and the crossing back to **open** | Tower 4 → Gate 2, 19 min again |
+
+**Optional "what if" checks:** leave a second report with nobody searching (after about a
+minute it widens to nearby towers, then everywhere); don't confirm a handover (a new code
+after 5 min, a control-room escalation after 10 min).
+
+**Passed when:** Rohan ends up Reunited, every check above happened, and no public screen
+(`/exit`, `/board`, the map) showed a name or photo.
+
 ---
 
 ## Option B: Test Offline in Local Mock Mode (No AWS Needed)
