@@ -1,6 +1,7 @@
-# Phir Milenge + Ishaara
+# Phir Milenge
 
 Family reunification for Gangasagar Mela (Winter Hacks 2026, Team Nano Pineapple).
+Live app: https://phir-milenge.amplify.app
 Repo: https://github.com/Poushali-02/Phir-Milenge
 Works alongside the government's `e-Parichay` bands; it doesn't replace them.
 
@@ -8,12 +9,46 @@ Works alongside the government's `e-Parichay` bands; it doesn't replace them.
 only *propose* candidate pairs. Cedar policies and deterministic code decide access,
 consent, two-person approval for minors, repeat-voting and deletion.
 
+## Architecture
+
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/3e017e6f-0d92-4e30-b1d5-7d9c49916fed" />
+
+
+Everything is serverless and runs in one region, **ap-south-1 (Mumbai)**, defined in one
+SAM template (`template.yaml`).
+
+- **Who uses it.** Volunteers (desk, field, control room), families and the public use the
+  PWA on **Amplify Hosting**. Families and desks also get messages through the **Telegram bot**,
+  which calls back into the API through a webhook.
+- **Sign-in and API.** **Cognito** signs volunteers in (user pool with desk, field and admin
+  groups) and gives the browser short-lived credentials (identity pool) for live Transcribe
+  streaming only. **API Gateway** has an HTTP API with a Cognito JWT authorizer and a
+  WebSocket API for live updates. Public pages (`/exit`, `/board`, family status) need no login.
+- **Compute.** **Lambda** functions (Python 3.12, arm64) do the work: intake and matching,
+  active search and the exit map (Dijkstra routes), verification and handover, the public and
+  admin API, and the daily purge. Every request is checked by **Cedar** policies inside the
+  function before anything is read or changed.
+- **Orchestration.** **SQS** (with a dead-letter queue) feeds the found-person worker that runs
+  matching. **Step Functions** runs two state machines: the handover (pickup code, reminder,
+  escalation to the control room) and the search alert (widening from the tower to nearby
+  towers to the whole mela). **EventBridge** triggers the worker when a Transcribe job finishes
+  and runs the daily purge.
+- **AI services, proposing only.** **Rekognition** keeps two face collections (missing and
+  found) and suggests possible matches. **Transcribe** turns voice notes and loudspeaker
+  announcements (bn-IN, hi-IN, en-IN) into text. A human approves every match; nothing is
+  decided by a model.
+- **Data.** **DynamoDB** holds everything in one table (2 GSIs, TTL for automatic expiry,
+  Streams for the purge). Photos and consent clips sit in **S3**, encrypted with a
+  customer-managed **KMS** key.
+- **Watching it.** **CloudWatch** alarms and **SNS** alert the team to errors and stuck
+  handovers; **AWS Budgets** warns before costs grow.
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `policies/` | Cedar schema + rules (canonical). `scripts/sync_policies.py` copies them into `backend/policies/` for Lambda |
-| `backend/shared/` | `db.py` single-table DynamoDB, `authz.py` Cedar, `audit.py` hash chain, `matcher.py` rapidfuzz districts + Devanagari/Bengali transliteration, `ishaara.py` 90 s repeat voting, `pickup.py` HMAC pickup codes |
+| `backend/shared/` | `db.py` single-table DynamoDB, `authz.py` Cedar, `audit.py` hash chain, `matcher.py` rapidfuzz districts + Devanagari/Bengali transliteration, loudspeaker 90 s repeat voting, `pickup.py` HMAC pickup codes |
 | `backend/handlers/` | One Lambda per file (routes listed in each docstring) |
 | `backend/statemachines/handover.asl.json` | Task-token handover: notify → remind → escalate, capped retries |
 | `backend/statemachines/search_alert.asl.json` | Search-alert loop: tick → wait, until reunited or timed out |
@@ -37,7 +72,7 @@ cd frontend; npm install; npm run dev:mock
 
 Open http://localhost:5173 and pick a volunteer. Mock mode keeps all data in this
 browser's localStorage and applies the same rules as the backend (desk isolation,
-two approvals for a minor, pickup code with 3 tries, Ishaara repeat voting).
+two approvals for a minor, pickup code with 3 tries, loudspeaker repeat voting).
 The demo family is `CLUSTER-905`; its status page is `/status/905a905a905a905a905a905a`
 and Munni's band code is `QR-11111111-2222-4333-8444-555555555555`.
 "Reset demo data" on the sign-in screen starts over.
@@ -50,7 +85,7 @@ and Munni's band code is `QR-11111111-2222-4333-8444-555555555555`.
 | Search status (how each search is going, who is on duty where) | desk, admin | `/control` |
 | Scan band (camera or typed code) | field, desk | `/scan` |
 | Found person (consent clip, photo, voice note) | field, desk | `/found` |
-| Ishaara tower listener (live Transcribe streaming in Bengali, Hindi or English) | field, desk | `/ishaara` |
+| Tower listener (live Transcribe streaming of loudspeaker announcements in Bengali, Hindi or English) | field, desk | Tower listener tab |
 | Privacy & audit (live Cedar deny test, retention, hash chain) | desk, admin | `/privacy` |
 | Family status link (no login) | family | `/status/<token>` |
 | Public counts | anyone | `/board` |
@@ -151,7 +186,7 @@ GPS tracking of volunteers stays out of scope (privacy, battery, patchy network 
 
 ### Languages
 
-Ishaara streams in **Bengali (`bn-IN`)**, Hindi (`hi-IN`) or English (`en-IN`); the volunteer
+The tower listener streams in **Bengali (`bn-IN`)**, Hindi (`hi-IN`) or English (`en-IN`); the volunteer
 picks the tower's language on the phone (default Bengali). AWS lists `bn-IN` as
 streaming-capable except in af-south-1, ap-northeast-1, ap-southeast-5, ap-southeast-7
 and cn-northwest-1, so Mumbai (`ap-south-1`) works
@@ -171,7 +206,7 @@ See [docs/AWS_SETUP.md](docs/AWS_SETUP.md). Nothing deploys without you running 
 |---|---|
 | Family + all members | `PK=CLUSTER#<id>` (query) |
 | Band scan → person | GSI `QrTokenIndex` on `qr_token` (sparse, opaque `QR-<uuid>`) |
-| Every missing person (Ishaara, matching) | GSI `StatusIndex`, `gsi1pk=STATUS#missing` |
+| Every missing person (tower listener, matching) | GSI `StatusIndex`, `gsi1pk=STATUS#missing` |
 | A desk's verification queue | GSI `StatusIndex`, `gsi1pk=QUEUE#<desk>` |
 | Stop duplicate tickets | `ANCHOR#<sha256(phone)>` conditional put |
 | Family status link | `STATUSLINK#<token>` |
